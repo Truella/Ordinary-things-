@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 290">
+<defs><linearGradient id="metal"><stop stop-color="#946428"/><stop offset=".45" stop-color="#fddb85"/><stop offset="1" stop-color="#bf852a"/></linearGradient>
+<linearGradient id="glaze"><stop stop-color="#174047"/><stop offset=".3" stop-color="#609798"/><stop offset="1" stop-color="#12323a"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<ellipse cx="160" cy="238" rx="86" ry="10" opacity=".2" filter="url(#soft)"/>
+<g transform="rotate(9 160 140)"><rect x="33" y="57" width="254" height="165" rx="10" fill="#35332e"/>
+<rect x="44" y="69" width="232" height="110" rx="6" fill="#f7eacb"/>
+<path d="M44 152H276" stroke="#db552d" stroke-width="29"/>
+<rect x="74" y="114" width="172" height="48" rx="24" fill="#24231f"/>
+<circle cx="104" cy="138" r="16" fill="#eee3cf"/><circle cx="216" cy="138" r="16" fill="#eee3cf"/>
+<text x="66" y="100" font-size="22" font-style="italic">B / August</text>
+<path d="M75 220L89 188H231L245 220" fill="#4c4942"/></g></svg>
