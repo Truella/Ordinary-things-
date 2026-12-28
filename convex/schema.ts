@@ -11,5 +11,7 @@ export default defineSchema({
     demoImageUrl: v.optional(v.string()),
     isDemo: v.boolean(),
     createdAt: v.number(),
-  }).index("by_demo_created", ["isDemo", "createdAt"]),
+  })
+    .index("by_image", ["imageStorageId"])
+    .index("by_demo_created", ["isDemo", "createdAt"]),
 });
