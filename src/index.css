@@ -34,26 +34,6 @@ small {
   text-transform: uppercase;
   color: #824022;
 }
-.display {
-  background: radial-gradient(ellipse at 50% 25%, #fffaea, #dfd3be);
-  aspect-ratio: 1.1;
-  display: grid;
-  place-items: center;
-  margin-bottom: 1rem;
-  overflow: hidden;
-}
-.display img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  transition: transform 0.35s;
-}
-@media (prefers-reduced-motion: no-preference) {
-  button:hover .display img {
-    transform: scale(1.04);
-  }
-}
 dialog {
   margin: auto;
   width: min(94vw, 36rem);
@@ -82,4 +62,301 @@ input::file-selector-button {
   margin-right: 0.5rem;
   color: #84391f;
   text-decoration: underline;
+}
+main {
+  min-height: 100svh;
+  background: linear-gradient(#fbf8f0, #f1eadd 70%);
+  display: flex;
+  flex-direction: column;
+}
+header,
+.brand,
+nav,
+nav span {
+  display: flex;
+  align-items: center;
+}
+header {
+  margin: 0 5%;
+  padding: 1.3rem 0;
+  justify-content: space-between;
+  border-bottom: 1px solid #59401742;
+}
+.brand {
+  gap: 0.75rem;
+  font-size: 1.32rem;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.brand svg {
+  color: #805932;
+}
+header .primary {
+  font: 500 0.94rem system-ui;
+  background: #343a2d;
+  padding: 0.85rem 1.4rem;
+}
+header .primary span {
+  margin-right: 0.35em;
+}
+.intro {
+  text-align: center;
+  padding: clamp(2rem, 6vh, 5rem) 4% 0;
+}
+h1 {
+  font-size: clamp(2.6rem, 5.35vw, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+em {
+  color: #86532e;
+}
+.intro p {
+  font-size: clamp(1rem, 1.45vw, 1.35rem);
+  margin: 1rem auto 0;
+  color: #60564b;
+}
+.room {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  background: linear-gradient(
+    transparent 0%,
+    #b9a98d55 calc(100% - 118px),
+    #9e8c6c80 calc(100% - 117px),
+    #eadfce calc(100% - 115px),
+    #f5eee2
+  );
+}
+.room:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 115px;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 0deg at 50% -150%,
+    transparent 0deg 14.8deg,
+    #91744d22 14.85deg 15deg
+  );
+}
+.rail {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  min-height: clamp(390px, 55svh, 740px);
+}
+.exhibit {
+  flex: 0 0 33.333333%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  padding-bottom: 42px;
+  min-width: 0;
+  scroll-snap-align: start;
+  outline-offset: -6px;
+  background: radial-gradient(
+    ellipse closest-side at 50% 52%,
+    #fffdf2cf,
+    transparent
+  );
+}
+.exhibit:nth-child(3n + 2) {
+  padding-bottom: 24px;
+}
+.object {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  height: clamp(164px, 28svh, 400px);
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(4px 10px 9px #4f3e252b);
+}
+.object img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.stone {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(75%, 340px);
+  height: 145px;
+  background: linear-gradient(105deg, #e4d9c5, #d9c9ac 89%, #bfaf93);
+  box-shadow:
+    0 18px 14px -11px #49310a54,
+    inset 0 2px #fff8e6;
+}
+.exhibit:nth-child(3n + 2) .stone {
+  height: 182px;
+}
+.stone:before {
+  content: "";
+  position: absolute;
+  inset: -32px 0 100%;
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(ellipse at center, #97806155, transparent 55%),
+    linear-gradient(#e7ddc8, #fff8e9);
+}
+.plate {
+  width: 89%;
+  padding: 10px 3px;
+  background: #fffaf0bd;
+  box-shadow: 0 2px 3px #3d2e1921;
+}
+.plate small {
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+}
+.plate strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  line-height: 1.15;
+  font-weight: 400;
+  margin: 0.25rem 0;
+}
+.read {
+  font-style: italic;
+  color: #654327;
+}
+.exhibit:hover .read,
+.exhibit[aria-current="true"] .read {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+nav {
+  gap: 1.6rem;
+  justify-content: center;
+  background: #f5eee2;
+  padding: 1rem 0 1.6rem;
+  font: 0.85rem system-ui;
+  letter-spacing: 0.1em;
+}
+nav button {
+  font: 1.6rem Georgia;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #88785e;
+}
+nav button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+nav button:enabled:hover {
+  background: #343a2d;
+  color: white;
+}
+.rule {
+  width: 64px;
+  height: 1px;
+  background: #968366;
+  margin: 0 1rem;
+}
+.notice {
+  text-align: center;
+  margin: auto;
+  padding: 2rem;
+  font-size: 1.4rem;
+}
+.story img {
+  margin: 1rem auto;
+  max-height: 36svh;
+  object-fit: contain;
+}
+.close {
+  display: block;
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+dialog {
+  max-height: 90svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail {
+    scroll-behavior: smooth;
+  }
+  dialog[open] {
+    animation: reveal 0.25s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 900px) {
+  .exhibit {
+    flex-basis: 100%;
+    scroll-snap-align: center;
+  }
+  .exhibit,
+  .exhibit:nth-child(3n + 2) {
+    padding-bottom: 28px;
+  }
+  .exhibit .stone,
+  .exhibit:nth-child(3n + 2) .stone {
+    height: 146px;
+  }
+  h1 em {
+    display: block;
+  }
+  header {
+    padding: 1rem 0;
+  }
+  .brand {
+    font-size: 1rem;
+    gap: 0.4rem;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  header .primary {
+    font-size: 0.8rem;
+    padding: 0.7rem 0.8rem;
+  }
+  header small {
+    max-width: 40%;
+    text-align: right;
+  }
+  .intro {
+    padding-top: 1.8rem;
+  }
+  .intro p {
+    max-width: 25rem;
+  }
+  .rail {
+    min-height: clamp(365px, 51svh, 660px);
+  }
+  .object {
+    height: clamp(170px, 26svh, 350px);
+  }
+}
+.exhibit[aria-current="true"] .plate {
+  box-shadow:
+    inset 0 0 0 1px #976d3c,
+    0 2px 3px #3d2e1921;
+}
+.exhibit:focus-visible {
+  outline: 2px solid #835733;
 }

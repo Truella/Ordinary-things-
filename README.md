@@ -4,7 +4,9 @@ A community photo and story gallery built with React, Vite, TypeScript, Tailwind
 See the [PRD](docs/museum-prd.md) and [build plan](docs/museum-build-plan.md).
 
 Use Node 24 and run `npm ci`. Run `npm run frontend` for Vite alone.
-Without VITE_CONVEX_URL the gallery shows an offline message.
+Without VITE_CONVEX_URL the gallery shows a read-only sample collection.
+Use the arrow keys or navigation buttons to move between exhibits. Swipe on
+touch screens. Select an exhibit to read its story and press Escape to return.
 To connect to an existing development backend, set VITE_CONVEX_URL in
 .env.local and restart Vite. Run `npm run dev` only when ready to configure
 Convex and sync the functions to a development deployment.
