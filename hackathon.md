@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-28T07:54:10Z
+- **Last updated:** 2026-12-28T08:15:42Z
 
 ## Partner evidence
 
@@ -21,14 +21,20 @@
 
 ## Log
 
-### 2026-12-28 - 8c432bc
+### 2026-12-28 - 49240dd
 Built a read-only gallery in React and TypeScript. The Convex query requests
 up to 50 community exhibits and 5 illustrative exhibits.
 Verified the offline screen in Chromium. The live query is still untested.
 
-### 2026-12-28 - working tree
+### 2026-12-28 - 3d9f2b7
 Visitors can preview a photo, publish a story and open an exhibit to read it.
 Added three fictional exhibits and validated uploads in Convex
 (`src/Contribution.tsx`, `convex/myFunctions.ts`, `convex/validation.ts`).
 Verified retry after an interrupted upload and live updates in a second tab
 against a local Convex backend.
+
+### 2026-12-28 - fac6a67
+Visitors can browse the museum with arrow keys, buttons or swipes, open a
+story and return to the same exhibit. Added a read-only sample gallery for
+unconfigured installations (`src/App.tsx`, `src/index.css`, `convex/collection.ts`).
+Tested mobile swiping, reduced motion, keyboard focus and two-tab updates.
