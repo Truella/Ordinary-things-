@@ -9,11 +9,11 @@
 - **Convex deployment:** not deployed
 - **Components:** none
 - **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, realtime queries, mutations, file storage
+- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-28T08:15:42Z
+- **Last updated:** 2026-12-29T08:42:19Z
 
 ## Partner evidence
 
@@ -38,3 +38,10 @@ Visitors can browse the museum with arrow keys, buttons or swipes, open a
 story and return to the same exhibit. Added a read-only sample gallery for
 unconfigured installations (`src/App.tsx`, `src/index.css`, `convex/collection.ts`).
 Tested mobile swiping, reduced motion, keyboard focus and two-tab updates.
+
+### 2026-12-29 - 23c9a00
+Visitors can explore four rooms, inspect an object and copy its exhibit link.
+Contributors can accept a keyword-based room suggestion or choose a room.
+Convex saves the placement and paginates the collection
+(`convex/rooms.ts`, `convex/myFunctions.ts`, `src/App.tsx`, `src/Contribution.tsx`).
+Tested room changes, swiping, upload retry, live updates and direct links locally.
