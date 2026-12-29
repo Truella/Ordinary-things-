@@ -1,276 +1,469 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery } from "convex/react";
+import { usePaginatedQuery, useQuery } from "convex/react";
 import { motion, MotionConfig } from "motion/react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  LayoutGrid,
+  Menu,
+  Plus,
+  ScanSearch,
+  X,
+  ChevronDown,
+} from "lucide-react";
 import { api } from "../convex/_generated/api";
-import { collection } from "../convex/collection";
+import { rooms, type Room } from "../convex/rooms";
+import { samples, number, type Exhibit } from "./collection";
 import { Contribution } from "./Contribution";
+import { Photo, Story, Rooms, About, Share } from "./Exhibits";
 
-type Exhibit = {
-  _id: string;
-  title: string;
-  story: string;
-  imageUrl?: string | null;
-  isDemo: boolean;
-  contributorName?: string;
-  location?: string;
-};
-const samples = collection.map(([slug, title, story]) => ({
-  _id: slug,
-  title,
-  story,
-  imageUrl: "/" + slug + ".svg",
-  isDemo: true,
-}));
-const number = (index: number) => String(index).padStart(2, "0");
-
-function Photo({ item }: { item: Exhibit }) {
-  const [failed, setFailed] = useState(false);
-  return item.imageUrl && !failed ? (
-    <img src={item.imageUrl} alt={item.title} onError={() => setFailed(true)} />
-  ) : (
-    <span>Photo unavailable</span>
-  );
-}
-
-function Story({ item, close }: { item: Exhibit; close: () => void }) {
-  return (
-    <dialog
-      className="story"
-      aria-labelledby="story-title"
-      ref={(node) => {
-        if (node && !node.open) node.showModal();
-      }}
-      onClose={close}
-    >
-      <button
-        className="close"
-        onClick={(e) => e.currentTarget.closest("dialog")?.close()}
-      >
-        Close exhibit ×
-      </button>
-      <Photo item={item} />
-      {item.isDemo && <small>Illustrative exhibit · Fiction</small>}
-      <h2 id="story-title">{item.title}</h2>
-      <p className="whitespace-pre-wrap text-xl">{item.story}</p>
-      <footer className="mt-5 italic">
-        Contributed by {item.contributorName || "Anonymous"}
-        {item.location && " · " + item.location}
-      </footer>
-    </dialog>
-  );
-}
-
-function Exhibition({
-  items,
-  offline = false,
-}: {
+type Panel =
+  | "rooms"
+  | "about"
+  | "collection"
+  | "story"
+  | "add"
+  | "inspect"
+  | "menu"
+  | "arrival";
+type TourProps = {
   items: Exhibit[];
   offline?: boolean;
-}) {
-  const rail = useRef<HTMLDivElement>(null);
-  const add = useRef<HTMLButtonElement>(null);
-  const [active, setActive] = useState<string>();
-  const [story, setStory] = useState<Exhibit>();
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState<string>();
+  loadMore?: () => void;
+  loading?: boolean;
+  missing?: boolean;
+};
+function exhibitHash() {
+  return location.hash.match(/^#exhibit\/([\w-]+)$/)?.[1];
+}
+
+function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
+  const [room, filter] = useState<Room>();
+  const [indexRoom, setIndexRoom] = useState<Room>();
+  const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
+  const [panel, open] = useState<Panel>();
+  const [pending, setPending] = useState(false);
+  const [direction, setDirection] = useState(1);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const read = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const catalog = indexRoom
+    ? items.filter((entry) => entry.room === indexRoom)
+    : items;
+  const visible = room ? items.filter((item) => item.room === room) : items;
   const index = Math.max(
     0,
-    items.findIndex((item) => item._id === active),
+    visible.findIndex((item) => item._id === id),
   );
-  function go(i: number) {
-    const item = items[i];
-    if (!item) return;
-    setActive(item._id);
-    const button = document.getElementById(item._id);
-    button?.focus({ preventScroll: true });
-    button?.scrollIntoView({ inline: "center", block: "nearest" });
+  const item = visible[index];
+  const start = Math.max(0, Math.min(index - 2, visible.length - 5));
+  const excerpt = item.story.split("\n")[0];
+  function show(which: Panel) {
+    if (!panel) trigger.current = document.activeElement as HTMLElement;
+    if (which === "collection") setIndexRoom(room);
+    open(which);
+  }
+  function dismiss() {
+    if (pending) return;
+    dialog.current?.close();
+    open(undefined);
+    const target = trigger.current;
+    requestAnimationFrame(() => {
+      (target?.isConnected && target !== document.body
+        ? target
+        : read.current
+      )?.focus({ preventScroll: true });
+    });
+  }
+  function go(next: string, delta = 1) {
+    setDirection(delta);
+    select(next);
+    if (location.hash)
+      history.replaceState(null, "", location.pathname + location.search);
+    if (panel) {
+      trigger.current = read.current;
+      dismiss();
+    }
+  }
+  function step(delta: number) {
+    if (room && visible.length === 1) {
+      enter(rooms[(rooms.indexOf(room) + delta + rooms.length) % rooms.length]);
+      return;
+    }
+    go(visible[(index + delta + visible.length) % visible.length]._id, delta);
+  }
+  function enter(next?: Room) {
+    filter(next);
+    go((items.find((entry) => !next || entry.room === next) ?? items[0])._id);
   }
   useEffect(() => {
-    if (!added) return;
-    const node = document.getElementById(added);
-    if (node) {
-      node.focus({ preventScroll: true });
-      node.scrollIntoView({ inline: "center", block: "nearest" });
-    }
-  }, [added]);
-  useEffect(() => {
-    function navigate(event: KeyboardEvent) {
-      if (story || adding || event.altKey || event.metaKey || event.ctrlKey)
-        return;
-      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        go(index + (event.key === "ArrowRight" ? 1 : -1));
+    function onKey(e: KeyboardEvent) {
+      if (panel || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        step(e.key === "ArrowRight" ? 1 : -1);
       }
     }
-    window.addEventListener("keydown", navigate);
-    return () => window.removeEventListener("keydown", navigate);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   });
   useEffect(() => {
-    const node = rail.current;
-    if (!node) return;
-    function sync() {
-      if (!node || !node.clientWidth) return;
-      const step = node.children[0]?.clientWidth;
-      if (!step) return;
-      const first = Math.round(node.scrollLeft / step);
-      const visible = Math.round(node.clientWidth / step);
-      if (index >= first && index < first + visible) return;
-      const item = items[first + Math.floor(visible / 2)];
-      if (item) setActive(item._id);
-    }
-    node.addEventListener("scrollend", sync);
-    return () => node.removeEventListener("scrollend", sync);
-  }, [items, index]);
+    if (!panel) return;
+    const node = dialog.current;
+    if (node && !node.open) node.showModal();
+    node?.scrollTo(0, 0);
+    node
+      ?.querySelector<HTMLButtonElement>(".close")
+      ?.focus({ preventScroll: true });
+  }, [panel]);
+
+  const titleWords = item.title.split(" ");
+  const last = titleWords.pop();
   return (
-    <>
+    <div className="museum">
       <header>
-        <div className="brand">
-          <svg
-            aria-hidden="true"
-            width="40"
-            height="40"
-            viewBox="0 0 40 40"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-          >
-            <path d="M4 35V19a16 16 0 0 1 32 0v16H4Zm5 0V19a11 11 0 0 1 22 0v16m-17 0V19a6 6 0 0 1 12 0v16M1 38h38" />
-          </svg>
-          Museum of
-          <br />
-          Ordinary Things
-        </div>
-        {offline ? (
-          <small>Offline · sample collection</small>
-        ) : (
-          <button
-            className="primary"
-            ref={add}
-            onClick={() => {
-              setAdded(undefined);
-              setAdding(true);
-            }}
-          >
-            <span aria-hidden="true">＋</span> Add an object
+        <button
+          className="brand"
+          onClick={() => enter()}
+          aria-label="Museum of Ordinary Things, home"
+        >
+          <img src="/museum.svg" alt="" />
+          <span>
+            Museum of
+            <br />
+            Ordinary Things
+          </span>
+        </button>
+        <div className="links">
+          <button aria-current="page" onClick={() => enter()}>
+            Exhibition
           </button>
-        )}
+          <button onClick={() => show("rooms")}>Rooms</button>
+          <button onClick={() => show("about")}>About</button>
+        </div>
+        <div className="actions">
+          <button className="pill add" onClick={() => show("add")}>
+            <Plus />
+            Add an object
+          </button>
+          <button
+            className="menu"
+            aria-label="Menu"
+            onClick={() => show("menu")}
+          >
+            <Menu />
+          </button>
+        </div>
       </header>
-      <div className="intro">
-        <h1>
-          Ordinary objects. <em>Extraordinary stories.</em>
-        </h1>
-        <p>A museum of the things we keep, and the stories behind them.</p>
-      </div>
-      {added && (
-        <p role="status" className="text-center">
-          Your object is now part of the museum.
-        </p>
-      )}
-      {items.length === 0 ? (
-        <p className="notice">The museum is waiting for its first object.</p>
-      ) : (
-        <>
-          <div className="room">
-            <div
-              ref={rail}
-              className="rail"
-              role="region"
-              aria-label="Exhibits"
-            >
-              {items.map((item, i) => (
-                <button
-                  key={item._id}
-                  id={item._id}
-                  className="exhibit"
-                  aria-current={index === i}
-                  onFocus={() => setActive(item._id)}
-                  onClick={() => {
-                    setActive(item._id);
-                    setStory(item);
-                  }}
-                >
-                  <motion.span
-                    className="object"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -6 }}
-                    transition={{ duration: 0.35 }}
-                  >
-                    <Photo item={item} />
-                  </motion.span>
-                  <span className="stone">
-                    <span className="plate">
-                      <small>
-                        {number(i + 1)} ·{" "}
-                        {item.isDemo
-                          ? "Illustrative exhibit"
-                          : "Community exhibit"}
-                      </small>
-                      <strong>{item.title}</strong>
-                      <span className="read">Read the story ↗</span>
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </div>
+      <section
+        className="stage"
+        aria-label="Exhibition"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touch.current =
+            e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const origin = touch.current;
+          touch.current = null;
+          if (!origin) return;
+          const dx = e.changedTouches[0].clientX - origin.x;
+          if (
+            Math.abs(dx) > 50 &&
+            Math.abs(dx) >
+              1.4 * Math.abs(e.changedTouches[0].clientY - origin.y)
+          )
+            step(dx < 0 ? 1 : -1);
+        }}
+      >
+        <div
+          data-room={rooms.indexOf(item.room)}
+          className="architecture"
+          aria-hidden="true"
+        />
+        <motion.div
+          key={"label" + item._id}
+          className="label"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+        >
+          <button className="kicker room-link" onClick={() => show("rooms")}>
+            Room {number(rooms.indexOf(item.room) + 1)} <span /> {item.room}{" "}
+            <ChevronDown />
+          </button>
+          <h1
+            className={
+              item.title.length > 32
+                ? "long"
+                : item.title.length > 17
+                  ? "medium"
+                  : ""
+            }
+          >
+            {titleWords.join(" ")} <i>{last}</i>
+          </h1>
+          <p className="excerpt">
+            “
+            {excerpt.length > 119
+              ? excerpt.slice(0, 116).trimEnd() + "…"
+              : excerpt}
+            ”
+          </p>
+          <div className="credit">
+            {item.isDemo
+              ? "Fictional exhibit"
+              : item.contributorName || "Anonymous"}
+            {item.location && " · " + item.location}
           </div>
-          <nav aria-label="Gallery navigation">
-            <button
-              aria-label="Previous exhibit"
-              disabled={!index}
-              onClick={() => go(index - 1)}
-            >
-              ←
-            </button>
-            <span aria-live="polite">
-              {number(index + 1)} <span className="rule" />{" "}
-              {number(items.length)}
-              <span className="sr-only"> {items[index].title}</span>
+          <button
+            ref={read}
+            className="pill read"
+            onClick={() => show("story")}
+          >
+            Read the story <ArrowUpRight />
+          </button>
+        </motion.div>
+        <div className="mount">
+          <motion.button
+            key={panel === "arrival" ? "preparing" : item._id}
+            aria-label={"Inspect " + item.title}
+            className={"artifact " + (item.isDemo ? item._id : "framed")}
+            onClick={() => show("inspect")}
+            initial={{ opacity: 0, x: 26 * direction }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            whileHover={{ scale: 1.035 }}
+          >
+            <Photo item={item} />
+            <span className="zoom">
+              <ScanSearch />
             </span>
+          </motion.button>
+        </div>
+        {offline && <span className="banner">Offline · Sample collection</span>}
+        {missing && id === exhibitHash() && (
+          <span className="banner" role="status">
+            Exhibit unavailable · Showing the collection
+          </span>
+        )}
+      </section>
+      <nav aria-label="Gallery navigation">
+        <div className="steps">
+          <button
+            className="circle"
+            aria-label={
+              visible.length === 1 ? "Previous room" : "Previous exhibit"
+            }
+            onClick={() => step(-1)}
+          >
+            <ArrowLeft />
+          </button>
+          <span className="count" aria-live="polite">
+            {visible.length === 1 ? (
+              "Rooms"
+            ) : (
+              <>
+                {number(index + 1)} <b>/</b> {number(visible.length)}
+                {loadMore ? "+" : ""}
+              </>
+            )}
+            <span className="sr-only"> {item.title}</span>
+          </span>
+          <button
+            className="circle"
+            aria-label={visible.length === 1 ? "Next room" : "Next exhibit"}
+            onClick={() => step(1)}
+          >
+            <ArrowRight />
+          </button>
+        </div>
+        <div className="thumbs">
+          {visible.slice(start, start + 5).map((entry, i) => (
             <button
-              aria-label="Next exhibit"
-              disabled={index === items.length - 1}
-              onClick={() => go(index + 1)}
+              className="thumb"
+              key={entry._id}
+              aria-current={entry._id === item._id}
+              aria-label={"View " + entry.title}
+              onClick={() => go(entry._id, start + i - index)}
             >
-              →
+              <Photo item={entry} />
             </button>
-          </nav>
-        </>
-      )}
-      {story && (
-        <Story
-          item={story}
-          close={() => {
-            setStory(undefined);
-            document.getElementById(story._id)?.focus({ preventScroll: true });
+          ))}
+        </div>
+        <button className="browse" onClick={() => show("collection")}>
+          <LayoutGrid /> <span>{room ?? "All objects"}</span>
+        </button>
+      </nav>
+      {panel && (
+        <dialog
+          className={panel}
+          ref={dialog}
+          aria-labelledby="panel-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            dismiss();
           }}
-        />
-      )}
-      {adding && (
-        <Contribution
-          close={() => {
-            setAdding(false);
-            requestAnimationFrame(() => add.current?.focus());
+          onClick={(e) => {
+            if (e.target === e.currentTarget) dismiss();
           }}
-          done={(id) => {
-            setAdding(false);
-            setAdded(id);
-            setActive(id);
-          }}
-        />
+        >
+          <div className="sheet">
+            <button
+              className="close"
+              aria-label={panel === "story" ? "Close exhibit" : "Close"}
+              disabled={pending}
+              onClick={dismiss}
+            >
+              <X />
+            </button>
+            {panel === "menu" && (
+              <>
+                <h2 id="panel-title">Visit</h2>
+                <div className="menu-list">
+                  <button onClick={() => enter()}>Exhibition</button>
+                  <button onClick={() => show("rooms")}>Rooms</button>
+                  <button onClick={() => show("collection")}>
+                    All objects
+                  </button>
+                  <button onClick={() => show("about")}>About</button>
+                </div>
+              </>
+            )}
+            {panel === "rooms" && <Rooms enter={enter} />}
+            {panel === "about" && <About browse={() => show("rooms")} />}
+            {panel === "inspect" && (
+              <>
+                <Photo item={item} />
+                <h2 id="panel-title">{item.title}</h2>
+                <button className="text-btn" onClick={() => show("story")}>
+                  Read the story <ArrowUpRight />
+                </button>
+              </>
+            )}
+            {panel === "story" && <Story item={item} />}
+            {panel === "add" &&
+              (offline ? (
+                <>
+                  <h2 id="panel-title">Sample collection</h2>
+                  <p>
+                    This gallery is read-only. Connect the museum to Convex to
+                    publish a photograph and story.
+                  </p>
+                </>
+              ) : (
+                <Contribution
+                  pending={pending}
+                  setPending={setPending}
+                  done={(newId) => {
+                    filter(undefined);
+                    select(newId);
+                    open("arrival");
+                    trigger.current = read.current;
+                    history.replaceState(
+                      null,
+                      "",
+                      location.pathname + location.search,
+                    );
+                  }}
+                />
+              ))}
+            {panel === "arrival" &&
+              (item._id === id ? (
+                <>
+                  <img
+                    className="receipt"
+                    alt=""
+                    src={item.imageUrl ?? undefined}
+                  />
+                  <span className="kicker">Exhibit added</span>
+                  <h2 id="panel-title">
+                    Your object is now part of the museum.
+                  </h2>
+                  <p>
+                    Find it in <strong>{item.room}</strong> or share its exhibit
+                    link.
+                  </p>
+                  <Share item={item} />
+                  <button className="pill dark" onClick={dismiss}>
+                    View on display <ArrowRight />
+                  </button>
+                </>
+              ) : (
+                <h2 id="panel-title">Preparing your exhibit…</h2>
+              ))}
+            {panel === "collection" && (
+              <>
+                <span className="kicker">Museum index</span>
+                <h2 id="panel-title">All objects</h2>
+                <div className="filters">
+                  {[undefined, ...rooms].map((r) => (
+                    <button
+                      key={r ?? "all"}
+                      aria-pressed={r === indexRoom}
+                      onClick={() => setIndexRoom(r)}
+                    >
+                      {r ?? "All"}
+                    </button>
+                  ))}
+                </div>
+                <div className="tiles">
+                  {catalog.map((entry) => (
+                    <button
+                      key={entry._id}
+                      onClick={() => {
+                        filter(indexRoom);
+                        go(entry._id);
+                      }}
+                    >
+                      <span>
+                        <Photo item={entry} />
+                      </span>
+                      <strong>{entry.title}</strong>
+                      <small>
+                        {entry.isDemo ? "Fictional exhibit" : entry.room}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                {loadMore && (
+                  <button
+                    className="text-btn"
+                    disabled={loading}
+                    onClick={loadMore}
+                  >
+                    {loading ? "Loading…" : "Load earlier exhibits"}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </dialog>
       )}
-    </>
+    </div>
   );
 }
 
 function Live() {
-  const items = useQuery(api.myFunctions.listExhibits);
+  const [link] = useState(exhibitHash);
+  const external = link && !samples.some((item) => item._id === link);
+  const linked = useQuery(
+    api.myFunctions.findExhibit,
+    external ? { id: link } : "skip",
+  );
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.myFunctions.listExhibits,
+    {},
+    { initialNumItems: 36 },
+  );
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), 8000);
     return () => clearTimeout(timer);
   }, []);
-  if (!items)
+  if (status === "LoadingFirstPage" || (external && linked === undefined))
     return slow ? (
       <Retry />
     ) : (
@@ -278,7 +471,16 @@ function Live() {
         Opening the gallery…
       </p>
     );
-  return <Exhibition items={items} />;
+  const extra =
+    linked && !results.some((item) => item._id === linked._id) ? [linked] : [];
+  return (
+    <Exhibition
+      items={[...results, ...extra, ...samples]}
+      missing={!!external && linked === null}
+      loading={status === "LoadingMore"}
+      loadMore={status === "Exhausted" ? undefined : () => loadMore(36)}
+    />
+  );
 }
 function Retry() {
   return (
@@ -300,11 +502,29 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 export default function App({ connected }: { connected: boolean }) {
+  const [route, setRoute] = useState(location.hash);
+  useEffect(() => {
+    function sync() {
+      setRoute(location.hash);
+    }
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   return (
     <MotionConfig reducedMotion="user">
       <main>
-        <Boundary>
-          {connected ? <Live /> : <Exhibition items={samples} offline />}
+        <Boundary key={route}>
+          {connected ? (
+            <Live />
+          ) : (
+            <Exhibition
+              items={samples}
+              offline
+              missing={
+                !!exhibitHash() && !samples.some((i) => i._id === exhibitHash())
+              }
+            />
+          )}
         </Boundary>
       </main>
     </MotionConfig>
