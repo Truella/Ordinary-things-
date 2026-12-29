@@ -9,15 +9,15 @@
 - **Convex deployment:** not deployed
 - **Components:** none
 - **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage
+- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage, scheduled functions
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-29T08:42:19Z
+- **Last updated:** 2026-12-29T13:16:40Z
 
 ## Partner evidence
 
-- **Convex:** Validates contributions, stores images and updates the gallery in real time (`convex/schema.ts`, `convex/myFunctions.ts`, `src/App.tsx`).
+- **Convex:** Validates contributions, stores images and shares live visitor positions (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`).
 
 ## Log
 
@@ -45,3 +45,10 @@ Contributors can accept a keyword-based room suggestion or choose a room.
 Convex saves the placement and paginates the collection
 (`convex/rooms.ts`, `convex/myFunctions.ts`, `src/App.tsx`, `src/Contribution.tsx`).
 Tested room changes, swiping, upload retry, live updates and direct links locally.
+
+### 2026-12-29 - 1f2cf53
+Visitors can customize an avatar, walk between rooms and exhibit an object at
+the curator’s desk. Shared visits use Convex to sync movement and hearts,
+then remove inactive visitors (`src/walk/Tour.tsx`, `convex/visitors.ts`).
+Tested two browsers together, the mobile joystick, doors, the contribution
+flow and automatic cleanup against local Convex.
