@@ -13,11 +13,11 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-29T18:55:19Z
+- **Last updated:** 2026-12-29T19:11:08Z
 
 ## Partner evidence
 
-- **Convex:** Validates contributions, stores photos and voice recordings, and shares live visitor positions. Static hosting serves the gallery and 3D tour on the development deployment (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`, `convex/convex.config.ts`).
+- **Convex:** Validates contributions, stores photos and voice recordings, shares live visitor positions and counts exhibit reactions. Static hosting serves the gallery and 3D tour on the development deployment (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`, `convex/convex.config.ts`).
 
 ## Log
 
@@ -74,3 +74,12 @@ three-story tour with half-height story panels (`src/Entrance.tsx`, `src/walk/To
 The floor plan tracks heading, route, nearby shared visitors and visit progress
 (`src/walk/FloorPlan.tsx`, `src/walk/controls.ts`). Tested two sessions locally.
 Verified all 24 hosted files, the tour and a direct exhibit link on Convex Development.
+
+### 2026-12-29 - 853b68f
+Opened the Vintage Wing from the Grand Hall added in 2f37ed1. Contributors
+can choose a year or decade to display one exhibit in both its themed room
+and the wing. Convex counts changeable reactions by browser
+(`convex/myFunctions.ts`, `src/Exhibits.tsx`). Added three fictional stories,
+tour controls and a 2D route for browsers without WebGL 2 (`src/Visit.tsx`).
+Verified both views in mobile Chromium emulation and checked an upload in
+both collections locally. All 17 tests passed with local Convex.
