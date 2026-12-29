@@ -1,28 +1,48 @@
-import { query, mutation, internalMutation } from "./_generated/server";
+import { query, mutation, type QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { paginationOptsValidator } from "convex/server";
 import { v, ConvexError } from "convex/values";
 import { photoError, textError } from "./validation";
+import { roomValidator } from "./schema";
+import { suggestRoom } from "./rooms";
 
+async function present(ctx: QueryCtx, exhibit: Doc<"exhibits">) {
+  return {
+    _id: exhibit._id,
+    title: exhibit.title,
+    story: exhibit.story,
+    contributorName: exhibit.contributorName,
+    location: exhibit.location,
+    room: exhibit.room ?? suggestRoom(exhibit.title, exhibit.story),
+    imageUrl: exhibit.imageStorageId
+      ? await ctx.storage.getUrl(exhibit.imageStorageId)
+      : null,
+    isDemo: false,
+  };
+}
+
+// The fictional collection ships with the app. Old seeded records stay out of the public feed.
 export const listExhibits = query({
-  args: {},
-  handler: async (ctx) => {
-    const latest = (demo: boolean, limit: number) =>
-      ctx.db
-        .query("exhibits")
-        .withIndex("by_demo_created", (q) => q.eq("isDemo", demo))
-        .order("desc")
-        .take(limit);
-    const [real, demos] = await Promise.all([
-      latest(false, 50),
-      latest(true, 5),
-    ]);
-    return Promise.all(
-      [...real, ...demos].map(async (exhibit) => ({
-        ...exhibit,
-        imageUrl: exhibit.imageStorageId
-          ? await ctx.storage.getUrl(exhibit.imageStorageId)
-          : exhibit.demoImageUrl,
-      })),
-    );
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { paginationOpts }) => {
+    const results = await ctx.db
+      .query("exhibits")
+      .withIndex("by_demo_created", (q) => q.eq("isDemo", false))
+      .order("desc")
+      .paginate(paginationOpts);
+    return {
+      ...results,
+      page: await Promise.all(results.page.map((row) => present(ctx, row))),
+    };
+  },
+});
+
+export const findExhibit = query({
+  args: { id: v.string() },
+  handler: async (ctx, { id }) => {
+    const key = ctx.db.normalizeId("exhibits", id);
+    const exhibit = key && (await ctx.db.get("exhibits", key));
+    return exhibit && !exhibit.isDemo ? present(ctx, exhibit) : null;
   },
 });
 
@@ -39,6 +59,7 @@ export const createExhibit = mutation({
     contributorName: v.optional(v.string()),
     location: v.optional(v.string()),
     permission: v.literal(true),
+    room: v.optional(roomValidator),
   },
   handler: async (ctx, args) => {
     const { imageStorageId } = args;
@@ -59,46 +80,10 @@ export const createExhibit = mutation({
     if (existing) throw new ConvexError("This photo is already on display.");
     return ctx.db.insert("exhibits", {
       ...fields,
+      room: args.room ?? suggestRoom(fields.title, fields.story),
       imageStorageId,
       createdAt: Date.now(),
       isDemo: false,
     });
-  },
-});
-
-export const seed = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const demos = await ctx.db
-      .query("exhibits")
-      .withIndex("by_demo_created", (q) => q.eq("isDemo", true))
-      .first();
-    if (demos) return;
-    const collection = [
-      [
-        "key",
-        "The spare key",
-        "We moved out in April. My little brother kept this key because he thought the next house would open with it too.",
-      ],
-      [
-        "cup",
-        "Sunday enamel",
-        "Dad measured flour with this cup. When I asked him for the pancake recipe he sent me the cup in a shoebox.",
-      ],
-      [
-        "tape",
-        "Side B, August",
-        "I recorded the last night of summer camp over my piano exercises. Somewhere between two songs you can still hear me practising scales.",
-      ],
-    ];
-    for (const [i, [slug, title, story]] of collection.entries()) {
-      await ctx.db.insert("exhibits", {
-        title,
-        story,
-        demoImageUrl: "/" + slug + ".svg",
-        isDemo: true,
-        createdAt: Date.now() - i,
-      });
-    }
   },
 });

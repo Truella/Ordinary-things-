@@ -8,7 +8,11 @@
  * @module
  */
 
+import type * as appearance from "../appearance.js";
 import type * as myFunctions from "../myFunctions.js";
+import type * as rooms from "../rooms.js";
+import type * as validation from "../validation.js";
+import type * as visitors from "../visitors.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +21,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  appearance: typeof appearance;
   myFunctions: typeof myFunctions;
+  rooms: typeof rooms;
+  validation: typeof validation;
+  visitors: typeof visitors;
 }>;
 
 /**
