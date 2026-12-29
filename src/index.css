@@ -1070,3 +1070,84 @@ input[type="checkbox"] {
     height: 44px;
   }
 }
+.light-tour {
+  min-height: 100svh;
+  padding: max(12px, env(safe-area-inset-top)) 4vw 2rem;
+  background: radial-gradient(ellipse at top, #33453c, #101615 80%);
+  text-align: center;
+}
+.light-tour > *,
+.light-page {
+  max-width: 960px;
+  margin: auto;
+}
+.light-page {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+}
+.light-nav,
+.light-nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.light-nav {
+  padding: 10px 4%;
+  font-size: 0.94rem;
+}
+.light-nav select {
+  max-width: 60%;
+  background: #293c34;
+  color: var(--paper);
+  padding: 10px;
+  border: 1px solid #e7c79180;
+  border-radius: 12px;
+}
+.light-page .filters {
+  padding: 0 4%;
+}
+.light-page .kicker {
+  color: #805325;
+}
+.light-page article {
+  max-height: none;
+  overflow: visible;
+  padding: 1.5rem 7%;
+}
+.light-page .detail-img {
+  min-height: 0;
+  padding: 5%;
+}
+.light-page .detail-img img {
+  height: clamp(155px, 27svh, 340px);
+  object-fit: contain;
+}
+.light-page article p {
+  margin: 1rem 0;
+}
+.light-tour small {
+  color: var(--gold);
+}
+.recollections {
+  margin: 1rem 0;
+}
+.recollections .filters {
+  padding: 0;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.recollections .filters button {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+}
+.read-story {
+  color: #73471c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 0.9rem;
+}

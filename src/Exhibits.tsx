@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Link2, ArrowRight } from "lucide-react";
-import { rooms, type Room } from "../convex/rooms";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "../convex/_generated/api";
+import {
+  galleries,
+  eras,
+  eraOf,
+  memories,
+  type Gallery,
+} from "../convex/rooms";
 import { samples, number, type Exhibit } from "./collection";
 
 export function Photo({ item }: { item: Exhibit }) {
@@ -43,15 +51,82 @@ export function Share({ item }: { item: Exhibit }) {
   );
 }
 
-export function Story({ item }: { item: Exhibit }) {
+function Narration({ story }: { story: string }) {
+  const [speaking, setSpeaking] = useState(false);
+  const [voice, setVoice] = useState<SpeechSynthesisVoice>();
+  useEffect(() => {
+    if (!window.speechSynthesis) return;
+    const speech = window.speechSynthesis;
+    const refresh = () =>
+      setVoice(
+        speech
+          .getVoices()
+          .find((v) => v.localService && v.lang.startsWith("en")),
+      );
+    const timer = setTimeout(refresh, 0);
+    speech.addEventListener("voiceschanged", refresh);
+    return () => {
+      clearTimeout(timer);
+      speech.removeEventListener("voiceschanged", refresh);
+      speech.cancel();
+    };
+  }, []);
+  if (!voice) return null;
+  return (
+    <button
+      className="read-story"
+      onClick={() => {
+        if (speaking) {
+          speechSynthesis.cancel();
+          setSpeaking(false);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(story);
+        utterance.voice = voice;
+        utterance.onend = utterance.onerror = () => setSpeaking(false);
+        setSpeaking(true);
+        speechSynthesis.speak(utterance);
+      }}
+    >
+      {speaking ? "Stop reading" : "Read aloud"}
+    </button>
+  );
+}
+
+const transitions: Record<string, string> = {
+  cup: "Our first stop is a kitchen. Look closely at this enamel cup.",
+  train:
+    "Next, we’re in Childhood. Imagine the stripes on a carpet becoming a railway.",
+  camera:
+    "Our last stop is Journeys. Here’s what one family saved for the ride home.",
+};
+export function Story({
+  item,
+  offline,
+  guided,
+}: {
+  item: Exhibit;
+  offline: boolean;
+  guided?: boolean;
+}) {
   return (
     <div className="story-layout">
       <div className="detail-img">
         <Photo item={item} />
       </div>
       <article>
-        <span className="kicker">{item.room}</span>
+        <span className="kicker">
+          {item.room}
+          {item.vintage && " · " + item.vintage}
+        </span>
         <h2 id="panel-title">{item.title}</h2>
+        {item.story && !item.audioUrl && (
+          <Narration
+            story={
+              guided ? transitions[item._id] + " " + item.story : item.story
+            }
+          />
+        )}
         {item.audioUrl && (
           <audio
             className="memory"
@@ -72,6 +147,7 @@ export function Story({ item }: { item: Exhibit }) {
             </>
           )}
         </div>
+        {item.vintage && !offline && <Recollections exhibit={item._id} />}
         <Share item={item} />
       </article>
     </div>
@@ -83,15 +159,18 @@ const descriptions = [
   "What we carry between places.",
   "Small things from our early years.",
   "Objects that tie us to each other.",
+  "Things we used to know · 1950s–2010s",
 ];
-export function Rooms({ enter }: { enter: (room?: Room) => void }) {
+export function Rooms({ enter }: { enter: (room?: Gallery) => void }) {
   return (
     <>
       <span className="kicker">Museum guide</span>
       <h2 id="panel-title">Explore the rooms</h2>
       <div className="room-list">
-        {rooms.map((room, i) => {
-          const example = samples.find((item) => item.room === room)!;
+        {galleries.map((room, i) => {
+          const example = samples.find((item) =>
+            room === "Vintage Wing" ? item._id === "tape" : item.room === room,
+          )!;
           return (
             <button key={room} onClick={() => enter(room)}>
               <span className="kicker">{number(i + 1)}</span>
@@ -131,12 +210,97 @@ export function About({ browse }: { browse: () => void }) {
         their room and in the full exhibition.
       </p>
       <p>
-        The five opening exhibits are fictional, with AI-generated
+        The eight opening exhibits are fictional, with AI-generated
         illustrations. Visitor exhibits use the photos and words people submit.
       </p>
       <button className="pill dark" onClick={browse}>
         Explore the rooms <ArrowRight />
       </button>
     </>
+  );
+}
+
+export function Decades({
+  items,
+  jump,
+  current,
+}: {
+  items: Exhibit[];
+  jump: (item: Exhibit) => void;
+  current?: Exhibit;
+}) {
+  return (
+    <div className="filters" aria-label="Jump to a decade">
+      {eras.map((era) => {
+        const first = items.find((item) => eraOf(item.vintage) === era);
+        return (
+          first && (
+            <button
+              key={era}
+              aria-pressed={eraOf(current?.vintage) === era}
+              onClick={() => jump(first)}
+            >
+              {era}
+            </button>
+          )
+        );
+      })}
+    </div>
+  );
+}
+
+function visitorToken() {
+  const id = crypto.randomUUID();
+  try {
+    const key = "museum-reactions";
+    const saved = localStorage.getItem(key);
+    if (saved && /^[a-f0-9-]{36}$/.test(saved)) return saved;
+    localStorage.setItem(key, id);
+  } catch {
+    /* Storage may be disabled. */
+  }
+  return id;
+}
+function Recollections({ exhibit }: { exhibit: string }) {
+  const [token] = useState(visitorToken);
+  const args = { exhibit, token };
+  const result = useQuery(api.myFunctions.reactions, args);
+  const remember = useMutation(api.myFunctions.remember);
+  const [pending, setPending] = useState(false);
+  const [failed, fail] = useState(false);
+  return (
+    <div className="recollections">
+      <strong>Do you remember this?</strong>
+      <div className="filters">
+        {memories.map((text, i) => (
+          <button
+            key={text}
+            disabled={pending || !result}
+            aria-pressed={result?.choice === i}
+            onClick={() => {
+              void (async () => {
+                setPending(true);
+                fail(false);
+                try {
+                  await remember({
+                    ...args,
+                    choice: result?.choice === i ? null : i,
+                  });
+                } catch {
+                  fail(true);
+                } finally {
+                  setPending(false);
+                }
+              })();
+            }}
+          >
+            {text} · {result?.counts[i] ?? "…"}
+          </button>
+        ))}
+      </div>
+      {failed && (
+        <small role="alert">Couldn’t save your reaction. Try again.</small>
+      )}
+    </div>
   );
 }

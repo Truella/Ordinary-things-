@@ -9,7 +9,7 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 ## 1 · Arrival and wayfinding — in progress
 
 - [x] Illustrate the entrance with recognisable objects. Give Explore, guided tour, contribution and the lightweight gallery clear paths. Keep shared exhibit links direct.
-- [x] Add a walkable Grand Hall with four labelled doors, a curator’s desk and return routes. Keep the centre aisle clear. Use the same coordinates for walking, obstacles and the map.
+- [x] Add a walkable Grand Hall with five labelled doors, a curator’s desk and return routes. Keep the centre aisle clear. Use the same coordinates for walking, obstacles and the map.
 - [x] Show position, heading, exits, pedestals, desk and nearby shared visitors on a collapsible map. Expand it to select a stop or jump rooms.
 - [x] Draw the auto-walk path on the map and count visited spaces and stories within the current visit.
 - [ ] Add a physical directory, golden floor directions, cross-room auto-walk, pinch zoom, pan and recenter. Save progress between visits and mark new additions. Use accurate aggregate counts before displaying totals at the entrance. Never count solo visitors as shared.
@@ -21,14 +21,17 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 
 - [x] Offer a short, three-stop route with automatic approach and visitor-paced progression. Keep the existing optional read-aloud control where supported.
 - [x] Keep the room visible under a half-height story sheet, provide Next exhibit when there are multiple objects in the room and raise the camera near plinths.
-- [ ] Add narrated transitions, skip, pause and resume. Test interruption, muted devices and reduced motion.
+- [x] Add optional spoken introductions to each stop, skip, pause and resume. Use a local English voice when available.
+- [x] Open a lightweight 2D tour when WebGL 2 is unavailable or the 3D view fails. Keep stories, rooms, sharing, reactions and contributions accessible.
+- [ ] Test interruptions, muted devices and reduced motion on physical phones.
 - [ ] Give each gallery a distinct identity. Use warm wood and domestic scenes for Home & Rituals, maps and brass for Journeys, playful colours for Childhood and letters and photographs for Connections. Show two or three side plinths where available, with benches and wall details.
 
 ### Vintage Wing · Things We Used to Know
 
-- [ ] Add an entrance from the Hall and a return route. Use walnut cabinets, amber lighting and meaningful objects from different cultures, including a kerosene lantern, a Nigerian school lunchbox and a biscuit tin of sewing supplies.
-- [ ] Browse the 1950s–60s together, then the 1970s through 2010s by decade. Ask optionally when the object was part of the contributor’s life. Accept an approximate year, decade or unknown. Keep one exhibit ID and its original room when also showing it in Vintage. Confirm the suggestion with the contributor.
-- [ ] Count real reactions to “Do you remember this?” for owning one, family ownership, nostalgia and first encounters. Start with a cassette playing a consented voice memory. Later explore a rotary dial, typewriter notes, a camera portrait, radio stories, photo albums and a clock for decade navigation.
+- [x] Connect the Hall to a wing with dark wood plinths, amber light, a grandfather clock and three fictional objects. A kerosene lantern, Nigerian school lunchbox and biscuit tin of sewing supplies join the collection.
+- [x] Browse the 1950s–60s together, then the 1970s through 2010s by decade. Ask optionally when the object was part of the contributor’s life. Accept an approximate year, decade or unknown. Keep one exhibit ID and its original room when also showing it in Vintage. Confirm the suggestion with the contributor.
+- [x] Count real reactions to “Do you remember this?” for owning one, family ownership, nostalgia and first encounters. Visitors can change or remove their choice.
+- [ ] Start with a cassette playing a consented voice memory. Later explore a rotary dial, typewriter notes, a camera portrait, radio stories, photo albums and a clock for decade navigation.
 
 **Check** Complete a tour on a phone, leave at any stop, find the same vintage memory in both collections and verify reactions across two sessions.
 

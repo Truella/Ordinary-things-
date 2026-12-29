@@ -112,6 +112,7 @@ export function Contribution({
           audioStorageId,
           permission: true,
           room: choice,
+          vintage: field("vintage") || undefined,
         }),
       );
     } catch {
@@ -238,7 +239,8 @@ export function Contribution({
             </label>
             <details>
               <summary>
-                Room · {choice ?? "Auto"} &nbsp; / &nbsp; Name & location
+                Room · {choice ?? "Auto"} &nbsp; / &nbsp; Vintage, name &
+                location
               </summary>
               <label>
                 Exhibition room
@@ -256,6 +258,28 @@ export function Contribution({
               </label>
               <small>
                 We suggest a room from your title and written story.
+              </small>
+              <label>
+                Also show in the Vintage Wing (optional)
+                <select name="vintage" defaultValue="">
+                  <option value="">Keep in my room only / date unknown</option>
+                  {Array.from({ length: 7 }, (_, i) => 1950 + i * 10).map(
+                    (year) => (
+                      <optgroup key={year} label={year + "s"}>
+                        <option value={year + "s"}>Around the {year}s</option>
+                        {Array.from({ length: 10 }, (_, i) => (
+                          <option key={i} value={year + i}>
+                            {year + i}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ),
+                  )}
+                </select>
+              </label>
+              <small>
+                Choose when this object was part of your life. It stays in your
+                room too.
               </small>
               <div className="pair">
                 <label>

@@ -43,10 +43,14 @@ and local environment files private.
 ## Walk through the museum
 
 **Enter the museum** opens the avatar picker. Choose a skin tone, jacket,
-hair and accessory, then start in the Grand Hall. Its four arches lead to
-the exhibition rooms. Each room has a central arch back to the Hall.
+hair and accessory, then start in the Grand Hall. Its five arches lead to
+the four themed rooms and the Vintage Wing. Each room has a central arch back to the Hall.
 **Take a guided tour** starts a solo walk to Sunday enamel, Platform seven
 and The last frame. Select Next exhibit at your own pace and finish in the Hall.
+
+When WebGL 2 is unavailable or the 3D renderer fails, the museum opens a
+2D tour. The room selector, stories, reactions and contribution form remain
+available. Walking avatars and the floor plan require 3D.
 
 **Browse collection** works without WebGL 2. Shared exhibit links skip the
 entrance. Select **Walk through** in the gallery to approach the current exhibit
@@ -81,11 +85,24 @@ It waits for the stale visit to expire. For a manual check, join the same
 room in two separate browser windows, move one visitor, send a heart, and
 walk into a different room. Check the visitor count in the first window.
 
+## Vintage Wing
+
+Open Rooms in the gallery or the map in the Hall and select **Vintage Wing**.
+Choose a decade to jump to its first object. The 1950s and 1960s share a shelf.
+The 1970s through 2010s each have their own. In the contribution form, expand
+the room details to choose a year or decade. Leaving it blank keeps the object
+in its original room only. The wing reuses the same exhibit and share link.
+
+Visitors can change or undo their reaction on a dated story. Convex updates
+counts live. A random browser identifier stored locally keeps track of the
+choice. Clearing site data resets that identifier. Counts reflect responses,
+not unique people.
+
 ## How the collection works
 
 The museum displays one object at a time. Open Rooms to follow a theme, or
-All objects to browse the index. The five fictional exhibits in
-`src/collection.ts` use AI-generated illustrations and need no database seed.
+All objects to browse the index. The eight fictional exhibits in
+`src/collection.ts` use five generated illustrations and three original SVGs and need no database seed.
 Older seeded demo records remain in storage and are excluded from the live
 feed. Contributor photographs appear intact in a frame on the plinth.
 

@@ -1,11 +1,4 @@
-import {
-  Component,
-  useState,
-  useMemo,
-  useEffect,
-  useRef,
-  type ReactNode,
-} from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   ArrowLeft,
@@ -16,13 +9,13 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { rooms, type Space } from "../../convex/rooms";
+import { galleries, type Space } from "../../convex/rooms";
 import { coats, skin, hair, extras, type Look } from "../../convex/appearance";
 import { Contribution } from "../Contribution";
-import { Story, Photo } from "../Exhibits";
+import { Story, Decades, Photo } from "../Exhibits";
 import { FloorPlan, MiniMap } from "./FloorPlan";
-import type { VisitMode } from "../Entrance";
-import { samples, number, type Exhibit } from "../collection";
+
+import { route, inRoom, number, type Exhibit } from "../collection";
 import { Avatar } from "./Avatar";
 import { Controls } from "./controls";
 import { Scene, type Peer } from "./Scene";
@@ -30,19 +23,9 @@ import { layout, type Stop } from "./navigation";
 import Presence from "./Presence";
 import "./walk.css";
 
-const route = ["cup", "train", "camera"].map((id) =>
-  samples.find((item) => item._id === id)!,
-);
-type Props = {
-  mode: VisitMode;
-  items: Exhibit[];
-  start: Exhibit;
-  offline: boolean;
-  exit: () => void;
-  loadMore?: () => void;
-  loading?: boolean;
-};
-type Panel = "story" | "add" | "guide" | "look" | "inspect" | "welcome";
+import { LightTour, type VisitProps } from "../Visit";
+type Panel =
+  "story" | "add" | "guide" | "look" | "inspect" | "welcome" | "pause";
 const defaults: Look = { coat: 0, skin: 1, hair: 0, extra: 1, name: "" };
 function Dressing({
   initial,
@@ -150,46 +133,6 @@ function Dressing({
     </div>
   );
 }
-function Narration({ story }: { story: string }) {
-  const [speaking, setSpeaking] = useState(false);
-  const [voice, setVoice] = useState<SpeechSynthesisVoice>();
-  useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
-    const speech = window.speechSynthesis;
-    const refresh = () =>
-      setVoice(
-        speech
-          .getVoices()
-          .find((v) => v.localService && v.lang.startsWith("en")),
-      );
-    const timer = setTimeout(refresh, 0);
-    speech.addEventListener("voiceschanged", refresh);
-    return () => {
-      clearTimeout(timer);
-      speech.removeEventListener("voiceschanged", refresh);
-      speech.cancel();
-    };
-  }, []);
-  if (!voice) return null;
-  return (
-    <button
-      onClick={() => {
-        if (speaking) {
-          speechSynthesis.cancel();
-          setSpeaking(false);
-          return;
-        }
-        const utterance = new SpeechSynthesisUtterance(story);
-        utterance.voice = voice;
-        utterance.onend = utterance.onerror = () => setSpeaking(false);
-        setSpeaking(true);
-        speechSynthesis.speak(utterance);
-      }}
-    >
-      {speaking ? "Stop reading" : "Read aloud"}
-    </button>
-  );
-}
 function label(s: Stop) {
   return s.kind === "door"
     ? "Enter " + s.room
@@ -197,15 +140,16 @@ function label(s: Stop) {
       ? "Curator’s desk"
       : s.item.title;
 }
-function Tour({
-  items,
-  mode,
-  start: current,
-  exit,
-  offline,
-  loadMore,
-  loading,
-}: Props) {
+export default function Tour(props: VisitProps) {
+  const {
+    items,
+    mode,
+    start: current,
+    exit,
+    offline,
+    loadMore,
+    loading,
+  } = props;
   const [step, setStep] = useState(mode === "guided" ? 0 : -1);
   const start = mode === "guided" ? route[0] : current;
   const [look, setLook] = useState(defaults);
@@ -239,13 +183,7 @@ function Tour({
   );
   const [intro, hint] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const exhibits = useMemo(
-    () =>
-      room === "Grand Hall"
-        ? [route[0]]
-        : items.filter((item) => item.room === room),
-    [items, room],
-  );
+  const exhibits = useMemo(() => inRoom(items, room), [items, room]);
   const guidedIndex =
     step < 0 ? -1 : exhibits.findIndex((item) => item._id === route[step]._id);
   const offset = guidedIndex < 0 ? section : Math.floor(guidedIndex / 3) * 3;
@@ -253,9 +191,6 @@ function Tour({
     const group = exhibits.slice(offset, offset + 3);
     return layout(room, group);
   }, [room, offset, exhibits]);
-  const [supported] = useState(
-    () => !!document.createElement("canvas").getContext("webgl2"),
-  );
   const notice = panel === "welcome" || panel === "look";
   useEffect(() => {
     if (notice || !intro) return;
@@ -270,9 +205,7 @@ function Tour({
     markVisited((prev) => new Set(prev).add(next));
     show(undefined);
     const idx = item
-      ? items
-          .filter((it) => it.room === next)
-          .findIndex((it) => it._id === item._id)
+      ? inRoom(items, next).findIndex((it) => it._id === item._id)
       : 0;
     page(Math.max(0, Math.floor(idx / 3) * 3));
     choose(item ? item._id : "");
@@ -289,7 +222,16 @@ function Tour({
       show("story");
     }
   }
+  function advanceTour() {
+    const next = route[step + 1];
+    if (next) go(next.room, next, step + 1);
+    else go("Grand Hall");
+  }
   function close() {
+    if (panel === "pause") {
+      choose(route[step]._id);
+    }
+
     if (!pending) show(undefined);
   }
   useEffect(() => {
@@ -373,7 +315,7 @@ function Tour({
       window.removeEventListener("blur", reset);
     };
   });
-  if (!supported || failed) return <Fallback exit={exit} />;
+  if (failed) return <LightTour {...props} />;
   if (notice)
     return (
       <Dressing
@@ -455,17 +397,13 @@ function Tour({
           </button>
         </div>
       </div>
-      {step >= 0 && !panel && !near && (
-        <button
-          className="hint tour-step"
-          onClick={() => {
-            ctrl.stop();
-            page(offset);
-            setStep(-1);
-          }}
-        >
-          Tour · {step + 1} of 3 · End tour
-        </button>
+      {step >= 0 && !panel && (
+        <div className="hint tour-step">
+          {step + 1} / 3<button onClick={() => show("pause")}>Pause</button>
+          <button onClick={advanceTour}>
+            {step === 2 ? "Finish" : "Skip"}
+          </button>
+        </div>
       )}
       {step < 0 && intro && !near && (
         <div className="hint">
@@ -510,6 +448,26 @@ function Tour({
             >
               <X />
             </button>
+            {panel === "pause" && (
+              <>
+                <span className="kicker">Guided tour · {step + 1} of 3</span>
+                <h2 id="panel-title">Tour paused</h2>
+                <p>On our way to {route[step].title}.</p>
+                <button className="pill dark" onClick={close}>
+                  Resume tour
+                </button>
+                <button
+                  className="text-btn"
+                  onClick={() => {
+                    page(offset);
+                    setStep(-1);
+                    show(undefined);
+                  }}
+                >
+                  End tour
+                </button>
+              </>
+            )}
             {panel === "guide" && (
               <>
                 <span className="kicker">You are here · {room}</span>
@@ -540,7 +498,7 @@ function Tour({
                   Gold arrow · You {shared && " / Teal dots · Nearby visitors"}
                 </small>
                 <p className="journey-count">
-                  This visit · {visited.size} of {rooms.length + 1} spaces
+                  This visit · {visited.size} of {galleries.length + 1} spaces
                   explored · {seen.size} {seen.size === 1 ? "story" : "stories"}{" "}
                   opened
                 </p>
@@ -551,7 +509,7 @@ function Tour({
                   >
                     Grand Hall {visited.has("Grand Hall") ? "✓" : ""}
                   </button>
-                  {rooms.map((r, i) => (
+                  {galleries.map((r, i) => (
                     <button
                       key={r}
                       aria-pressed={r === room}
@@ -561,13 +519,22 @@ function Tour({
                     </button>
                   ))}
                 </div>
+                {room === "Vintage Wing" && (
+                  <Decades items={exhibits} jump={(obj) => go(room, obj)} />
+                )}
                 <div className="tiles">
                   {exhibits.map((obj) => (
-                    <button key={obj._id} onClick={() => go(obj.room, obj)}>
+                    <button
+                      key={obj._id}
+                      onClick={() =>
+                        go(room === "Vintage Wing" ? room : obj.room, obj)
+                      }
+                    >
                       <span>
                         <Photo item={obj} />
                       </span>
                       <strong>
+                        {room === "Vintage Wing" && obj.vintage + " · "}
                         {obj.title} {seen.has(obj._id) ? "✓" : ""}
                       </strong>
                     </button>
@@ -599,23 +566,14 @@ function Tour({
                 {step >= 0 && (
                   <div className="route-bar">
                     <span>Guided tour · {step + 1} of 3</span>
-                    <button
-                      onClick={() => {
-                        const next = route[step + 1];
-                        if (next) go(next.room, next, step + 1);
-                        else go("Grand Hall");
-                      }}
-                    >
+                    <button onClick={advanceTour}>
                       {step < 2 ? "Next exhibit" : "Finish in Grand Hall"}{" "}
                       <ArrowRight />
                     </button>
                   </div>
                 )}
-                <Story item={story} />
+                <Story item={story} offline={offline} guided={step >= 0} />
                 <div className="story-tools">
-                  {story.story && !story.audioUrl && (
-                    <Narration story={story.story} />
-                  )}
                   {step < 0 && exhibits.length > 1 && (
                     <button
                       onClick={() => {
@@ -625,7 +583,7 @@ function Tour({
                               1) %
                               exhibits.length
                           ];
-                        go(next.room, next);
+                        go(room === "Vintage Wing" ? room : next.room, next);
                         openOnArrival.current = true;
                       }}
                     >
@@ -710,27 +668,4 @@ function Joystick({ ctrl }: { ctrl: Controls }) {
       <span ref={handle} />
     </div>
   );
-}
-function Fallback({ exit }: { exit: () => void }) {
-  return (
-    <div className="notice">
-      The 3D museum needs WebGL 2. You can still browse every exhibit.
-      <button className="pill" onClick={exit}>
-        Back to gallery
-      </button>
-    </div>
-  );
-}
-export default class Walk extends Component<Props> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render(): ReactNode {
-    return this.state.failed ? (
-      <Fallback exit={this.props.exit} />
-    ) : (
-      <Tour {...this.props} />
-    );
-  }
 }

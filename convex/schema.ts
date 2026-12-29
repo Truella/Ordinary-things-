@@ -4,7 +4,11 @@ import { v } from "convex/values";
 import { rooms } from "./rooms";
 export const roomValidator = v.union(...rooms.map((room) => v.literal(room)));
 
-export const spaceValidator = v.union(roomValidator, v.literal("Grand Hall"));
+export const spaceValidator = v.union(
+  roomValidator,
+  v.literal("Grand Hall"),
+  v.literal("Vintage Wing"),
+);
 
 export const visitorFields = {
   section: v.optional(v.number()),
@@ -27,7 +31,17 @@ export default defineSchema({
   })
     .index("by_token", ["token"])
     .index("by_room", ["room", "updated"]),
+  recollections: defineTable({
+    exhibit: v.string(),
+    token: v.string(),
+    choice: v.number(),
+  }).index("by_visitor", ["exhibit", "token"]),
+  totals: defineTable({
+    exhibit: v.string(),
+    counts: v.array(v.number()),
+  }).index("by_exhibit", ["exhibit"]),
   exhibits: defineTable({
+    vintage: v.optional(v.string()),
     title: v.string(),
     room: v.optional(roomValidator),
     story: v.string(),

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<defs>
+<linearGradient id="blue"><stop stop-color="#061737"/><stop offset=".25" stop-color="#346398"/><stop offset=".65" stop-color="#123063"/><stop offset="1" stop-color="#071129"/></linearGradient>
+<g id="button" stroke="#231c23" stroke-width="3"><circle r="22"/><circle r="16" stroke-opacity=".4"/><path stroke-width="7" stroke-linecap="round" d="M-5 0h1M5 0h1"/></g>
+</defs>
+<ellipse cx="250" cy="414" rx="205" ry="31" opacity=".32"/>
+<g transform="translate(245 161) rotate(-13)" stroke="#ebce84">
+<ellipse rx="193" ry="115" fill="url(#blue)" stroke-width="6"/>
+<ellipse rx="178" ry="102" fill="none" stroke-width="2"/>
+<ellipse rx="153" ry="82" fill="none" stroke-dasharray="3 10" stroke-width="8"/>
+<text text-anchor="middle" fill="#ffdfa5" font-size="45" font-family="serif" font-style="italic">Butter</text><text y="33" text-anchor="middle" fill="#ffdfa5" letter-spacing="7" font-size="18">COOKIES</text></g>
+<path d="M53 253v101a197 76 0 0 0 394 0V253" fill="url(#blue)" stroke="#dcbd73" stroke-width="5"/>
+<path d="M55 338a195 75 0 0 0 390 0" fill="none" stroke="#dbb36f" stroke-width="3"/>
+<ellipse cx="250" cy="253" rx="197" ry="76" fill="#281f1e" stroke="#efd6a3" stroke-width="9"/>
+<g transform="translate(250 254) scale(1 .72)">
+<g transform="translate(-73 -24) rotate(20)"><rect x="-45" y="-44" width="90" height="90" rx="9" fill="#b74a32"/><path d="M-36 -43v86M-28 -43v86M30 -43v86" stroke="#e77952" stroke-width="4"/><path stroke="#efd397" stroke-width="12" d="M-50 -46H50M-50 46H50"/></g>
+<use href="#button" x="29" y="-43" fill="#f1c065"/><use href="#button" x="87" y="-24" fill="#718e78"/><use href="#button" x="140" y="4" fill="#e3b69b"/><use href="#button" x="-142" y="6" fill="#c78c4c"/><use href="#button" x="-83" y="41" fill="#f2d6ad"/><use href="#button" x="-24" y="40" fill="#768761"/><use href="#button" x="16" y="10" fill="#6e9aba"/><use href="#button" x="54" y="48" fill="#c15642"/><use href="#button" x="100" y="25" fill="#dfbc73"/></g>
+</svg>

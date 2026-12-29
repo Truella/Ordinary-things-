@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  Component,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -22,13 +14,13 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { api } from "../convex/_generated/api";
-import { rooms, type Room } from "../convex/rooms";
-import { samples, number, type Exhibit } from "./collection";
+import { galleries, type Gallery } from "../convex/rooms";
+import { inRoom, samples, number, type Exhibit } from "./collection";
 import Entrance, { type VisitMode } from "./Entrance";
 import { Contribution } from "./Contribution";
-import { Photo, Story, Rooms, About, Share } from "./Exhibits";
+import { Photo, Decades, Story, Rooms, About, Share } from "./Exhibits";
 
-const Walk = lazy(() => import("./walk/Tour"));
+import Visit from "./Visit";
 type Panel =
   | "rooms"
   | "about"
@@ -52,8 +44,8 @@ function exhibitHash() {
 function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const [entrance, welcome] = useState(() => !exhibitHash());
   const [walking, walk] = useState<VisitMode>();
-  const [room, filter] = useState<Room>();
-  const [indexRoom, setIndexRoom] = useState<Room>();
+  const [room, filter] = useState<Gallery>();
+  const [indexRoom, setIndexRoom] = useState<Gallery>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
   const [panel, open] = useState<Panel>();
   const [pending, setPending] = useState(false);
@@ -62,10 +54,8 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const trigger = useRef<HTMLElement | null>(null);
   const read = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const catalog = indexRoom
-    ? items.filter((entry) => entry.room === indexRoom)
-    : items;
-  const visible = room ? items.filter((item) => item.room === room) : items;
+  const catalog = indexRoom ? inRoom(items, indexRoom) : items;
+  const visible = room ? inRoom(items, room) : items;
   const index = Math.max(
     0,
     visible.findIndex((item) => item._id === id),
@@ -102,14 +92,19 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   }
   function step(delta: number) {
     if (room && visible.length === 1) {
-      enter(rooms[(rooms.indexOf(room) + delta + rooms.length) % rooms.length]);
+      enter(
+        galleries[
+          (galleries.indexOf(room) + delta + galleries.length) %
+            galleries.length
+        ],
+      );
       return;
     }
     go(visible[(index + delta + visible.length) % visible.length]._id, delta);
   }
-  function enter(next?: Room) {
+  function enter(next?: Gallery) {
     filter(next);
-    go((items.find((entry) => !next || entry.room === next) ?? items[0])._id);
+    go((next ? inRoom(items, next)[0] : items[0])._id);
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -135,17 +130,19 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
 
   if (walking)
     return (
-      <Suspense fallback={<p className="notice">Opening the museum…</p>}>
-        <Walk
-          start={item}
-          offline={!!offline}
-          mode={walking}
-          exit={() => walk(undefined)}
-          items={items}
-          loadMore={loadMore}
-          loading={loading}
-        />
-      </Suspense>
+      <Visit
+        contribute={() => {
+          walk(undefined);
+          show("add");
+        }}
+        start={item}
+        offline={!!offline}
+        mode={walking}
+        exit={() => walk(undefined)}
+        items={items}
+        loadMore={loadMore}
+        loading={loading}
+      />
     );
   if (entrance)
     return (
@@ -224,7 +221,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
         }}
       >
         <div
-          data-room={rooms.indexOf(item.room)}
+          data-room={galleries.indexOf(item.room)}
           className="architecture"
           aria-hidden="true"
         />
@@ -236,7 +233,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
           transition={{ duration: 0.45 }}
         >
           <button className="kicker room-link" onClick={() => show("rooms")}>
-            Room {number(rooms.indexOf(item.room) + 1)} <span /> {item.room}{" "}
+            Room {number(galleries.indexOf(item.room) + 1)} <span /> {item.room}{" "}
             <ChevronDown />
           </button>
           <h1
@@ -405,7 +402,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 </button>
               </>
             )}
-            {panel === "story" && <Story item={item} />}
+            {panel === "story" && <Story item={item} offline={!!offline} />}
             {panel === "add" &&
               (offline ? (
                 <>
@@ -445,8 +442,9 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                     Your object is now part of the museum.
                   </h2>
                   <p>
-                    Find it in <strong>{item.room}</strong> or share its exhibit
-                    link.
+                    Find it in <strong>{item.room}</strong>
+                    {item.vintage && " and the Vintage Wing"} or share its
+                    exhibit link.
                   </p>
                   <Share item={item} />
                   <button className="pill dark" onClick={dismiss}>
@@ -461,7 +459,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 <span className="kicker">Museum index</span>
                 <h2 id="panel-title">All objects</h2>
                 <div className="filters">
-                  {[undefined, ...rooms].map((r) => (
+                  {[undefined, ...galleries].map((r) => (
                     <button
                       key={r ?? "all"}
                       aria-pressed={r === indexRoom}
@@ -471,6 +469,15 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                     </button>
                   ))}
                 </div>
+                {indexRoom === "Vintage Wing" && (
+                  <Decades
+                    items={catalog}
+                    jump={(it) => {
+                      filter(indexRoom);
+                      go(it._id);
+                    }}
+                  />
+                )}
                 <div className="tiles">
                   {catalog.map((entry) => (
                     <button
@@ -485,6 +492,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                       </span>
                       <strong>{entry.title}</strong>
                       <small>
+                        {entry.vintage && entry.vintage + " · "}
                         {entry.isDemo ? "Fictional exhibit" : entry.room}
                       </small>
                     </button>

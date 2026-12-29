@@ -4,12 +4,13 @@ import { paginationOptsValidator } from "convex/server";
 import { v, ConvexError } from "convex/values";
 import { photoError, textError, audioError } from "./validation";
 import { roomValidator } from "./schema";
-import { suggestRoom } from "./rooms";
+import { suggestRoom, eraOf, memories, sampleIds } from "./rooms";
 
 async function present(ctx: QueryCtx, exhibit: Doc<"exhibits">) {
   return {
     _id: exhibit._id,
     title: exhibit.title,
+    vintage: exhibit.vintage,
     story: exhibit.story,
     contributorName: exhibit.contributorName,
     location: exhibit.location,
@@ -66,10 +67,14 @@ export const createExhibit = mutation({
     location: v.optional(v.string()),
     permission: v.literal(true),
     room: v.optional(roomValidator),
+    vintage: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { imageStorageId, audioStorageId } = args;
+    if (args.vintage !== undefined && !eraOf(args.vintage))
+      throw new ConvexError("Choose a year or decade from 1950 to 2019.");
     const fields = {
+      vintage: args.vintage,
       title: args.title.trim(),
       story: args.story.trim(),
       contributorName: args.contributorName?.trim() || undefined,
@@ -107,5 +112,57 @@ export const createExhibit = mutation({
       createdAt: Date.now(),
       isDemo: false,
     });
+  },
+});
+
+const reactionArgs = { exhibit: v.string(), token: v.string() };
+async function reactionsFor(
+  ctx: QueryCtx,
+  { exhibit, token }: { exhibit: string; token: string },
+) {
+  if (!/^[a-f0-9-]{36}$/.test(token) || exhibit.length > 64)
+    throw new ConvexError("Invalid visit");
+  const mine = await ctx.db
+    .query("recollections")
+    .withIndex("by_visitor", (q) => q.eq("exhibit", exhibit).eq("token", token))
+    .unique();
+  const total = await ctx.db
+    .query("totals")
+    .withIndex("by_exhibit", (q) => q.eq("exhibit", exhibit))
+    .unique();
+  return { mine, total, counts: total?.counts ?? memories.map(() => 0) };
+}
+export const reactions = query({
+  args: reactionArgs,
+  handler: async (ctx, args) => {
+    const { mine, counts } = await reactionsFor(ctx, args);
+    return { choice: mine?.choice, counts };
+  },
+});
+export const remember = mutation({
+  args: { ...reactionArgs, choice: v.union(v.null(), v.number()) },
+  handler: async (ctx, args) => {
+    const { exhibit, token, choice } = args;
+    if (
+      choice !== null &&
+      (!Number.isInteger(choice) || choice < 0 || choice >= memories.length)
+    )
+      throw new ConvexError("Invalid choice");
+    if (!sampleIds.some((id) => id === exhibit)) {
+      const id = ctx.db.normalizeId("exhibits", exhibit);
+      const item = id && (await ctx.db.get("exhibits", id));
+      if (!item || item.isDemo || !item.vintage)
+        throw new ConvexError("Exhibit unavailable");
+    }
+    const { mine, total, counts } = await reactionsFor(ctx, args);
+    if ((mine?.choice ?? null) === choice) return;
+    if (mine) counts[mine.choice]--;
+    if (choice !== null) {
+      counts[choice]++;
+      if (mine) await ctx.db.patch("recollections", mine._id, { choice });
+      else await ctx.db.insert("recollections", { exhibit, token, choice });
+    } else if (mine) await ctx.db.delete("recollections", mine._id);
+    if (total) await ctx.db.patch("totals", total._id, { counts });
+    else await ctx.db.insert("totals", { exhibit, counts });
   },
 });

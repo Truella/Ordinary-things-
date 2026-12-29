@@ -460,3 +460,19 @@ svg.plan {
     max-height: 66dvh;
   }
 }
+.tour .tour-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  max-width: 90%;
+  bottom: 150px;
+}
+.tour-step button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pause .pill {
+  margin: 1.3rem 1rem 0 0;
+}

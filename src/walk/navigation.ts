@@ -1,5 +1,5 @@
 import type { Exhibit } from "../collection";
-import { rooms, type Space } from "../../convex/rooms.ts";
+import { rooms, galleries, type Space } from "../../convex/rooms.ts";
 export type Point = { x: number; z: number };
 export type Stop = Point &
   (
@@ -12,10 +12,10 @@ export const distance = (a: Point, b: Point) =>
 export function layout(room: Space, items: Exhibit[]): Stop[] {
   if (room === "Grand Hall")
     return [
-      ...rooms.map((room, i) => ({
+      ...galleries.map((room, i) => ({
         kind: "door" as const,
         room,
-        x: (i - 1.5) * 3.2,
+        x: (i - 2) * 2.58,
         z: -5.1,
       })),
       { kind: "desk", x: -3.5, z: 0 },
@@ -23,7 +23,7 @@ export function layout(room: Space, items: Exhibit[]): Stop[] {
         .slice(0, 1)
         .map((item) => ({ kind: "art" as const, item, x: 3.25, z: 0 })),
     ];
-  const i = rooms.indexOf(room);
+  const i = room === "Vintage Wing" ? 4 : rooms.indexOf(room);
   return [
     { kind: "door", x: -4.45, z: -5.1, room: rooms[(i + 3) % 4] },
     { kind: "door", x: 4.45, z: -5.1, room: rooms[(i + 1) % 4] },

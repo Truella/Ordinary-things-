@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rooms } from "../convex/rooms.ts";
+import { rooms, galleries, eraOf } from "../convex/rooms.ts";
 import { layout } from "../src/walk/navigation.ts";
 import { Controls } from "../src/walk/controls.ts";
 import { obstacles, free } from "../src/walk/path.ts";
@@ -10,12 +10,12 @@ test("the hall connects to every room and each has a return route", () => {
   const doors = layout("Grand Hall", exhibits).filter((s) => s.kind === "door");
   assert.deepEqual(
     doors.map((s) => s.room),
-    rooms,
+    galleries,
   );
-  for (const room of rooms)
+  for (const room of galleries)
     assert.ok(layout(room, exhibits).some((s) => s.room === "Grand Hall"));
 });
-for (const room of ["Grand Hall", ...rooms]) {
+for (const room of ["Grand Hall", ...galleries]) {
   test(
     room + " has a clear centre aisle and reachable map destinations",
     () => {
@@ -66,4 +66,13 @@ test("auto-walk follows the same exhibit after a live insertion", () => {
       (s) => (arrived = s),
     );
   assert.equal(arrived.item._id, "one");
+});
+
+test("vintage dates group early decades and exclude unknown and out-of-range values", () => {
+  assert.equal(eraOf("1950s"), "1950s–60s");
+  assert.equal(eraOf("1969"), "1950s–60s");
+  assert.equal(eraOf("1970"), "1970s");
+  assert.equal(eraOf("2019"), "2010s");
+  for (const date of [undefined, "", "1949", "2020s", "200", "200x"])
+    assert.equal(eraOf(date), undefined);
 });
