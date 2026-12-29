@@ -1,4 +1,7 @@
 # Museum of Ordinary Things
+
+> Historical MVP brief. See the [current redesign roadmap](redesign.md) for the walkable museum and subsequent phases.
+
 ## Product requirements document (MVP)
 **Build Break, Week 2 | Scope locked for a rapid submission**
 

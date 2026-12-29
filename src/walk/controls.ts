@@ -1,7 +1,8 @@
-import { approach, distance, type Stop, type Point } from "./navigation";
-import { free, obstacles, route } from "./path";
+import { approach, distance, type Stop, type Point } from "./navigation.ts";
+import { free, obstacles, route } from "./path.ts";
 
 export class Controls {
+  listeners = new Set<() => void>();
   pose = { x: 0, z: 3.55, yaw: Math.PI };
   keys = new Set<string>();
   stick = { x: 0, z: 0 };
@@ -11,6 +12,7 @@ export class Controls {
   moving = false;
   spawn() {
     this.pose.x = Math.random() * 2 - 1;
+    this.listeners.forEach((draw) => draw());
   }
   reset() {
     this.previous = undefined;
@@ -23,6 +25,7 @@ export class Controls {
     this.goal = undefined;
     this.joystick(0, 0);
     this.moving = false;
+    this.listeners.forEach((draw) => draw());
   }
   joystick(x: number, z: number) {
     this.stick = { x, z };
@@ -30,6 +33,7 @@ export class Controls {
   tap(to: Point, blocks: ReturnType<typeof obstacles>) {
     this.goal = undefined;
     this.path = route(this.pose, to, blocks);
+    this.listeners.forEach((draw) => draw());
   }
   walkTo(s: Stop, all: Stop[], interact = true) {
     this.tap(approach(s), obstacles(all));
@@ -42,6 +46,15 @@ export class Controls {
     near: (s?: Stop) => void,
     visit: (s: Stop) => void,
   ) {
+    // A new contribution can move the selected exhibit to a different plinth.
+    const current = this.goal;
+    if (current?.kind === "art" && !stops.includes(current)) {
+      const moved = stops.find(
+        (s) => s.kind === "art" && s.item._id === current.item._id,
+      );
+      if (moved) this.walkTo(moved, stops);
+      else this.stop();
+    }
     const pos = this.pose;
     const held = (a: string, b: string) =>
       Number(this.keys.has(a) || this.keys.has(b));
@@ -68,6 +81,7 @@ export class Controls {
       else if (free({ x: next.x, z: pos.z }, blocks)) pos.x = next.x;
       else if (free({ x: pos.x, z: next.z }, blocks)) pos.z = next.z;
       pos.yaw = Math.atan2(x, z);
+      this.listeners.forEach((draw) => draw());
     }
     const closest = stops.find(
       (s) => distance(s, pos) < (s.kind === "door" ? 1.25 : 1.95),
@@ -76,7 +90,17 @@ export class Controls {
       this.previous = closest;
       near(closest);
     }
-    const arrived = this.goal && !this.path.length && closest === this.goal;
+    // Live queries may replace the stop objects during a walk.
+    const goal = this.goal;
+    const arrived =
+      goal &&
+      !this.path.length &&
+      closest &&
+      (goal.kind === "art"
+        ? closest.kind === "art" && closest.item._id === goal.item._id
+        : goal.kind === "door"
+          ? closest.kind === "door" && closest.room === goal.room
+          : closest.kind === "desk");
     if (closest && (arrived || (closest.kind === "door" && pos.z < -4.86))) {
       this.goal = undefined;
       this.path = [];

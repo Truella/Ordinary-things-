@@ -1,0 +1,188 @@
+.entrance {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #fff8e8;
+  background: #071a16;
+  --gold-light: #f8d99f;
+}
+.entrance-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 23%;
+  background: url("/art/entrance.webp") center 54% / cover no-repeat;
+}
+.entrance:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    #06100f99,
+    transparent 16%,
+    transparent 38%,
+    #071a16b3 56%,
+    #071a16 76%
+  );
+}
+.entry-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 3vh, 34px) 4%;
+}
+.entry-nav img {
+  filter: drop-shadow(0 1px 4px #0009);
+}
+.entry-nav button,
+.entry-actions button {
+  border: 1px solid #fff4d68c;
+  border-radius: 60px;
+  background: #071a16a6;
+  font-weight: 550;
+}
+.entry-nav button {
+  padding: 11px 19px;
+  font-size: 0.84rem;
+}
+.entry-nav svg,
+.donate svg {
+  width: 16px;
+  height: 16px;
+}
+.invitation {
+  text-align: center;
+  padding: 0 16px max(2.6svh, env(safe-area-inset-bottom));
+  margin-top: 30svh;
+}
+.entry-rule {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--gold-light);
+  font-size: 0.67rem;
+  font-weight: 650;
+  text-shadow: 0 1px 4px #000;
+}
+.entry-rule:before,
+.entry-rule:after {
+  content: "";
+  height: 1px;
+  width: 48px;
+  background: currentColor;
+}
+.entrance h1 {
+  font: 400 clamp(3rem, 6.25vw, 8rem)/1.03 var(--serif);
+  letter-spacing: -0.047em;
+  margin: 14px 0;
+  text-shadow: 0 3px 26px #0006;
+}
+.entrance h1 i {
+  display: inline;
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+.invitation p {
+  font: 400 clamp(1.12rem, 1.6vw, 1.55rem)/1.28 var(--serif);
+  color: #ede6d7;
+}
+.entry-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(18px, 3vh, 32px) auto 10px;
+}
+.entry-actions button {
+  padding: 0 25px;
+  min-height: 52px;
+  font-size: 0.97rem;
+}
+.entry-actions button:first-child {
+  background: var(--gold-light);
+  color: #11291f;
+  border-color: transparent;
+}
+.entrance button:hover {
+  border-color: #fff;
+  color: #fff;
+  background: #264438;
+}
+.donate {
+  margin: auto;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+  color: #f4deb6;
+}
+@media (max-aspect-ratio: 1/1) {
+  .entrance-art {
+    bottom: 38%;
+    background-position: center;
+  }
+  .entrance:before {
+    background: linear-gradient(
+      #06100f88,
+      transparent 14%,
+      transparent 32%,
+      #071a16da 51%,
+      #071a16 62%
+    );
+  }
+  .entrance h1 i {
+    display: block;
+  }
+  .entrance h1 {
+    font-size: min(12.2vw, 7svh);
+    line-height: 0.98;
+  }
+  .entry-actions {
+    flex-direction: column;
+    max-width: 316px;
+    gap: 9px;
+  }
+  .entry-actions button {
+    min-height: 46px;
+  }
+  .invitation {
+    margin-top: 29svh;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .invitation {
+    margin-top: 12vh;
+    padding-bottom: 4px;
+  }
+  .entrance-art {
+    bottom: 0;
+  }
+  .entrance h1 {
+    font-size: 5.7vw;
+    margin: 6px 0;
+  }
+  .entry-actions {
+    margin: 9px 0 0;
+  }
+  .entry-actions button {
+    min-height: 42px;
+  }
+  .entry-nav {
+    padding: 8px 3%;
+  }
+}
+@media (max-width: 480px) and (max-height: 700px) {
+  .invitation {
+    margin-top: 23svh;
+  }
+  .entry-actions {
+    margin: 12px auto 3px;
+  }
+  .entrance h1 {
+    margin: 10px 0;
+  }
+}

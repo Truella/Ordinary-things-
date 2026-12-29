@@ -4,6 +4,7 @@ export type Exhibit = {
   title: string;
   story: string;
   room: Room;
+  audioUrl?: string | null;
   imageUrl?: string | null;
   contributorName?: string;
   location?: string;

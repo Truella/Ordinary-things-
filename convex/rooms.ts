@@ -7,6 +7,8 @@ export const rooms = [
 ] as const;
 export type Room = (typeof rooms)[number];
 
+export type Space = Room | "Grand Hall";
+
 const themes = [
   "home house ritual morning coffee tea kitchen cup dinner meal bake cooking garden recipe bread breakfast apartment room",
   "trip road train travel travels traveling travelling airport abroad flight suitcase journey vacation holiday bus station ticket country passport coast moved car miles map",

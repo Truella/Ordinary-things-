@@ -24,6 +24,7 @@ import {
 import { api } from "../convex/_generated/api";
 import { rooms, type Room } from "../convex/rooms";
 import { samples, number, type Exhibit } from "./collection";
+import Entrance, { type VisitMode } from "./Entrance";
 import { Contribution } from "./Contribution";
 import { Photo, Story, Rooms, About, Share } from "./Exhibits";
 
@@ -49,7 +50,8 @@ function exhibitHash() {
 }
 
 function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
-  const [walking, walk] = useState(false);
+  const [entrance, welcome] = useState(() => !exhibitHash());
+  const [walking, walk] = useState<VisitMode>();
   const [room, filter] = useState<Room>();
   const [indexRoom, setIndexRoom] = useState<Room>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
@@ -111,7 +113,8 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (walking || panel || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (entrance || walking || panel || e.altKey || e.ctrlKey || e.metaKey)
+        return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -136,12 +139,27 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
         <Walk
           start={item}
           offline={!!offline}
-          exit={() => walk(false)}
+          mode={walking}
+          exit={() => walk(undefined)}
           items={items}
           loadMore={loadMore}
           loading={loading}
         />
       </Suspense>
+    );
+  if (entrance)
+    return (
+      <Entrance
+        offline={!!offline}
+        visit={(mode) => {
+          welcome(false);
+          if (mode !== "gallery") walk(mode);
+        }}
+        contribute={() => {
+          welcome(false);
+          show("add");
+        }}
+      />
     );
   const titleWords = item.title.split(" ");
   const last = titleWords.pop();
@@ -150,7 +168,10 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
       <header>
         <button
           className="brand"
-          onClick={() => enter()}
+          onClick={() => {
+            enter();
+            welcome(true);
+          }}
           aria-label="Museum of Ordinary Things, home"
         >
           <img src="/museum.svg" alt="" />
@@ -229,13 +250,15 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
           >
             {titleWords.join(" ")} <i>{last}</i>
           </h1>
-          <p className="excerpt">
-            “
-            {excerpt.length > 119
-              ? excerpt.slice(0, 116).trimEnd() + "…"
-              : excerpt}
-            ”
-          </p>
+          {excerpt && (
+            <p className="excerpt">
+              “
+              {excerpt.length > 119
+                ? excerpt.slice(0, 116).trimEnd() + "…"
+                : excerpt}
+              ”
+            </p>
+          )}
           <div className="credit">
             {item.isDemo
               ? "Fictional exhibit"
@@ -243,7 +266,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
             {item.location && " · " + item.location}
           </div>
           <div className="tour-actions">
-            <button className="pill tour-start" onClick={() => walk(true)}>
+            <button className="pill tour-start" onClick={() => walk("gallery")}>
               <Footprints /> Walk through
             </button>
             <button
@@ -251,7 +274,12 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
               className="pill read"
               onClick={() => show("story")}
             >
-              Read the story <ArrowUpRight />
+              {item.audioUrl
+                ? "Listen to the story"
+                : item.story
+                  ? "Read the story"
+                  : "View details"}{" "}
+              <ArrowUpRight />
             </button>
           </div>
         </motion.div>
@@ -368,7 +396,12 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 <Photo item={item} />
                 <h2 id="panel-title">{item.title}</h2>
                 <button className="text-btn" onClick={() => show("story")}>
-                  Read the story <ArrowUpRight />
+                  {item.audioUrl
+                    ? "Listen to the story"
+                    : item.story
+                      ? "Read the story"
+                      : "View details"}{" "}
+                  <ArrowUpRight />
                 </button>
               </>
             )}
@@ -379,7 +412,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                   <h2 id="panel-title">Sample collection</h2>
                   <p>
                     This gallery is read-only. Connect the museum to Convex to
-                    publish a photograph and story.
+                    publish a photo or recording.
                   </p>
                 </>
               ) : (
@@ -492,7 +525,10 @@ function Live() {
     const timer = setTimeout(() => setSlow(true), 8000);
     return () => clearTimeout(timer);
   }, []);
-  if (status === "LoadingFirstPage" || (external && linked === undefined))
+  if (
+    link &&
+    (status === "LoadingFirstPage" || (external && linked === undefined))
+  )
     return slow ? (
       <Retry />
     ) : (
@@ -505,6 +541,7 @@ function Live() {
   return (
     <Exhibition
       items={[...results, ...extra, ...samples]}
+      offline={slow && status === "LoadingFirstPage"}
       missing={!!external && linked === null}
       loading={status === "LoadingMore"}
       loadMore={status === "Exhausted" ? undefined : () => loadMore(36)}

@@ -4,9 +4,11 @@ import { v } from "convex/values";
 import { rooms } from "./rooms";
 export const roomValidator = v.union(...rooms.map((room) => v.literal(room)));
 
+export const spaceValidator = v.union(roomValidator, v.literal("Grand Hall"));
+
 export const visitorFields = {
   section: v.optional(v.number()),
-  room: roomValidator,
+  room: spaceValidator,
   look: v.object({
     name: v.string(),
     skin: v.number(),
@@ -32,10 +34,12 @@ export default defineSchema({
     contributorName: v.optional(v.string()),
     location: v.optional(v.string()),
     imageStorageId: v.optional(v.id("_storage")),
+    audioStorageId: v.optional(v.id("_storage")),
     demoImageUrl: v.optional(v.string()),
     isDemo: v.boolean(),
     createdAt: v.number(),
   })
+    .index("by_audio", ["audioStorageId"])
     .index("by_image", ["imageStorageId"])
     .index("by_demo_created", ["isDemo", "createdAt"]),
 });

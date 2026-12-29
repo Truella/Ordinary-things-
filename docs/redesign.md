@@ -1,0 +1,67 @@
+# Museum of Ordinary Things · Redesign roadmap
+
+The aim is to get a first-time visitor from the front door to a story that reminds them of their own life. Keep the gallery fast, keep exploratory visits anonymous and make publishing a deliberate choice. This roadmap supersedes the original MVP timebox and its exclusion of 3D. See [the build log](../hackathon.md) for verified releases.
+
+## Baseline
+
+The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt-in presence and hearts, camera capture, voice playback and automatic room suggestions already exist. A visitor can publish a picture, a recording or both. Voice is public with permission. Convex hosts the site, functions, storage and live data. No second partner is verified yet.
+
+## 1 · Arrival and wayfinding — in progress
+
+- [x] Illustrate the entrance with recognisable objects. Give Explore, guided tour, contribution and the lightweight gallery clear paths. Keep shared exhibit links direct.
+- [x] Add a walkable Grand Hall with four labelled doors, a curator’s desk and return routes. Keep the centre aisle clear. Use the same coordinates for walking, obstacles and the map.
+- [x] Show position, heading, exits, pedestals, desk and nearby shared visitors on a collapsible map. Expand it to select a stop or jump rooms.
+- [x] Draw the auto-walk path on the map and count visited spaces and stories within the current visit.
+- [ ] Add a physical directory, golden floor directions, cross-room auto-walk, pinch zoom, pan and recenter. Save progress between visits and mark new additions. Use accurate aggregate counts before displaying totals at the entrance. Never count solo visitors as shared.
+- [ ] Refine characters, gestures, materials and lighting. Compare the entrance illustration to the actual hall on phones. Keep reduced motion, keyboard access and a non-WebGL route.
+
+**Check** Walk from the entrance to every room and back. Test map alignment during taps, keyboard movement, touch and two shared visits. Visitors should reach an exhibit without learning controls first.
+
+## 2 · Exploring the collections
+
+- [x] Offer a short, three-stop route with automatic approach and visitor-paced progression. Keep the existing optional read-aloud control where supported.
+- [x] Keep the room visible under a half-height story sheet, provide Next exhibit when there are multiple objects in the room and raise the camera near plinths.
+- [ ] Add narrated transitions, skip, pause and resume. Test interruption, muted devices and reduced motion.
+- [ ] Give each gallery a distinct identity. Use warm wood and domestic scenes for Home & Rituals, maps and brass for Journeys, playful colours for Childhood and letters and photographs for Connections. Show two or three side plinths where available, with benches and wall details.
+
+### Vintage Wing · Things We Used to Know
+
+- [ ] Add an entrance from the Hall and a return route. Use walnut cabinets, amber lighting and meaningful objects from different cultures, including a kerosene lantern, a Nigerian school lunchbox and a biscuit tin of sewing supplies.
+- [ ] Browse the 1950s–60s together, then the 1970s through 2010s by decade. Ask optionally when the object was part of the contributor’s life. Accept an approximate year, decade or unknown. Keep one exhibit ID and its original room when also showing it in Vintage. Confirm the suggestion with the contributor.
+- [ ] Count real reactions to “Do you remember this?” for owning one, family ownership, nostalgia and first encounters. Start with a cassette playing a consented voice memory. Later explore a rotary dial, typewriter notes, a camera portrait, radio stories, photo albums and a clock for decade navigation.
+
+**Check** Complete a tour on a phone, leave at any stop, find the same vintage memory in both collections and verify reactions across two sessions.
+
+## 3 · Contributing and sharing
+
+1. Capture or choose a photo, record up to a minute of voice, or combine the two. Preserve voice-only contributions. Keep progress on Back and failed uploads.
+2. Add a title and optional memory. Offer prompts such as “Who gave it to you?” and “What would someone never know just by looking at this?” Keep typed input available. For AssemblyAI, ask separately before sending audio, keep credentials server-side, offer editable text and delete temporary files. Preserve the original voice publicly only by explicit choice.
+3. Suggest a room from the title and story, explain why, allow override and offer optional date, name and location. The visitor picks the room and the museum assigns the pedestal.
+
+- [ ] Preview the actual framed object, title plaque and room before confirming public sharing. Keep the quick path short. Prevent duplicate submissions.
+- [ ] Glide to the new exhibit, light the plinth and show “Your memory has found a home.” Provide a reduced-motion jump. Offer a share link and downloadable museum card with title, number, room and QR code. Let a second device see the new display in real time.
+
+**Check** Test photo, voice and combined paths, permission denial, editing, retry, mobile camera access, correct placement and link opening on another device.
+
+## 4 · Community and public launch
+
+- [ ] Before broader promotion add server-side file inspection, upload and posting limits, abandoned-file cleanup, reporting, moderation, and secure contributor-only removal including media and related content. Decide between private recovery links and accounts before promising ownership.
+- [ ] Add short exhibit guestbook notes and “This reminds me of…” contributions. Store explicit links between existing exhibit IDs, avoid loops in trails and hide removed items. Consider Supermemory for consented related memories and Mastra for personalized tours only after the basic path works.
+- [ ] Add daily spotlight and distinct muted-by-default room ambience last. Keep narration and recorded voices intelligible. Avoid surprise audio.
+- [ ] Test Sentry with a controlled error if adopted. Exclude personal content. Confirm the current Build Break deadline, eligibility and partner list on the official site. Record only verified integrations in the log. Test Production separately before submission.
+
+**Check** Verify rate limits, deletion authority, moderation, privacy and live updates in independent sessions. Test evergreen shared links and accessible alternatives.
+
+## Demo · 75 seconds
+
+| Seconds | What the viewer sees |
+| --- | --- |
+| 0–12 | An ordinary object, the entrance and the question of why someone kept it |
+| 12–22 | The avatar enters the Hall and follows the map |
+| 22–32 | Platform seven or a consented personal recording |
+| 32–45 | A contributor captures a meaningful object and speaks a memory |
+| 45–55 | Suggested placement, preview and reveal |
+| 55–65 | Two devices showing the same new object and a live reaction |
+| 65–75 | A related memory, share card and public URL |
+
+Use real interactions, permission-cleared material and clearly identified fictional samples. Cut unfinished scenes. Plan captions, optional voiceover and original sound, then check the final 1080p MP4 on a phone. A demo recording is a separate deliverable.

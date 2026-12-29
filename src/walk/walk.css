@@ -315,3 +315,148 @@ kbd {
   flex-wrap: wrap;
   gap: 12px 22px;
 }
+.mini-map {
+  position: absolute;
+  top: 85px;
+  right: 4%;
+  z-index: 4;
+  background: #0d211dec;
+  border: 1px solid #f5d79580;
+  border-radius: 13px;
+}
+svg.plan {
+  width: 100%;
+  height: auto;
+  stroke-width: initial;
+}
+.mini-map .plan {
+  width: clamp(95px, 13vw, 175px);
+  padding: 3px;
+}
+.mini-map .fold {
+  width: 36px;
+  height: 36px;
+  background: #0f211c;
+  border-radius: 50%;
+  border: 1px solid #efd29c66;
+}
+.mini-map button + .fold {
+  position: absolute;
+  bottom: -14px;
+  right: -9px;
+}
+.tour .hint {
+  top: auto;
+  bottom: 156px;
+  max-width: 74%;
+}
+.tour-step {
+  pointer-events: auto;
+}
+.map-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.map-directory .plan {
+  background: #132b25;
+  border-radius: 9px;
+}
+.map-directory button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 9px;
+  font-size: 0.92rem;
+  border-bottom: 1px solid #ccb991;
+}
+.map-directory b {
+  color: #855828;
+}
+.route-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #193a31;
+  color: #ffedcc;
+  padding: 16px 68px 16px 20px;
+  font-size: 0.88rem;
+}
+.route-bar button {
+  font-weight: bold;
+}
+@media (max-width: 650px) {
+  .map-directory {
+    display: block;
+  }
+  .map-directory .plan {
+    width: min(100%, 245px);
+    margin: auto;
+  }
+  .mini-map {
+    top: 72px;
+  }
+  .route-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.tour dialog.story {
+  margin: auto auto 0;
+  width: min(100%, 830px);
+  max-height: 54dvh;
+  border-radius: 18px 18px 0 0;
+}
+.tour dialog.story::backdrop {
+  background: #0b191422;
+  backdrop-filter: none;
+}
+.tour .story-layout {
+  display: block;
+}
+.tour .story-layout .detail-img {
+  display: none;
+}
+.tour .story-layout article {
+  padding: 26px clamp(22px, 4vw, 46px) 12px;
+  max-height: none;
+}
+.tour article h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  padding-right: 38px;
+  margin-bottom: 10px;
+}
+.tour .story article p {
+  font: 1.22rem/1.4 var(--serif);
+  margin-bottom: 14px;
+}
+.tour .story .close {
+  top: 8px;
+  right: 10px;
+}
+.tour .story .route-bar {
+  min-height: 56px;
+}
+.tour .journey-count {
+  font-size: 0.86rem;
+  margin: 1.25rem 0 0.7rem;
+  color: #5a4732;
+}
+@media (max-height: 470px) {
+  .mini-map {
+    top: 65px;
+    right: 2%;
+  }
+  .mini-map .plan {
+    width: 78px;
+  }
+  .tour .hint {
+    bottom: 96px;
+    max-width: 45%;
+  }
+  .tour dialog.story {
+    max-height: 66dvh;
+  }
+}

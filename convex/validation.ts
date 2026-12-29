@@ -19,8 +19,21 @@ export function textError(fields: {
   const { title, story, contributorName, location } = fields;
   if (title.length < 3 || title.length > 80)
     return "Use 3–80 characters for the title.";
-  if (story.length < 10 || story.length > 1500)
-    return "Use 10–1,500 characters for your story.";
+  if (story.length > 1500) return "Use up to 1,500 characters for your story.";
   if ((contributorName?.length ?? 0) > 60 || (location?.length ?? 0) > 60)
     return "Limit your name and location to 60 characters each.";
+}
+
+export function audioError(
+  file: { size: number; contentType?: string } | null,
+) {
+  if (
+    !file ||
+    !["audio/mp4", "audio/webm", "audio/ogg"].includes(
+      file.contentType ?? "",
+    ) ||
+    !file.size ||
+    file.size > 5 * 1024 * 1024
+  )
+    return "Record a shorter voice memory (up to 5 MB).";
 }

@@ -52,7 +52,16 @@ export function Story({ item }: { item: Exhibit }) {
       <article>
         <span className="kicker">{item.room}</span>
         <h2 id="panel-title">{item.title}</h2>
-        <p>{item.story}</p>
+        {item.audioUrl && (
+          <audio
+            className="memory"
+            aria-label="Voice memory"
+            controls
+            preload="none"
+            src={item.audioUrl}
+          />
+        )}
+        {item.story && <p>{item.story}</p>}
         <div className="byline">
           {item.isDemo ? (
             "Fictional exhibit · Museum collection"

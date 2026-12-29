@@ -1,10 +1,12 @@
 # Museum of Ordinary Things
 
-![The last frame on display in the Journeys room](docs/gallery/desktop.webp)
+[Redesign roadmap and demo plan](docs/redesign.md)
 
-[Mobile view](docs/gallery/mobile.webp)
+![Illustrated entrance to the Museum of Ordinary Things](docs/gallery/entrance.webp)
 
-A community photo and story gallery built with React, Vite, TypeScript, Tailwind and Convex.
+[Mobile entrance](docs/gallery/entry-mobile.webp) · [Browse the collection](docs/gallery/desktop.webp)
+
+A walkable museum where visitors share photographs, voice recordings and written memories. Built with Three.js, React, Vite, TypeScript, Tailwind and Convex.
 See the [PRD](docs/museum-prd.md) and [build plan](docs/museum-build-plan.md).
 
 Use Node 24 and run `npm ci`. Run `npm run frontend` for Vite alone.
@@ -17,20 +19,49 @@ Convex and sync the functions to a development deployment.
 
 Run `npm run build`, `npm run lint` and `node --test tests/*.test.mjs` to check the app.
 
+## Host the museum on Convex
+
+[Convex Static Hosting](https://github.com/convex/static-hosting) serves the
+Vite build at the root of the deployment's `.convex.site` domain. The browser
+connects to the matching Convex backend. No separate frontend host is required.
+
+1. After `npm ci`, run `npx convex login`. On the first setup, run
+   `npx convex dev --configure existing --dev-deployment cloud --once` and
+   select the museum project. This syncs the functions to Development.
+2. Run `npm run deploy:dev` to sync functions, build the frontend and upload
+   it to Development. Open the printed site URL. Check that you can open a
+   story, reload its link and walk through the museum in two tabs.
+3. When ready to publish, confirm the project's Production deployment and
+   region in the Convex dashboard. Run `npm run deploy` and check the target
+   before confirming. This builds and publishes both the functions and the
+   site for Production. Share the production `.convex.site` URL.
+
+Development and Production have separate exhibits and visitor sessions.
+The hosting commands set `VITE_CONVEX_URL` at build time. Keep credentials
+and local environment files private.
+
 ## Walk through the museum
 
-Choose **Walk through** beside the story button. Pick your visitor’s skin tone,
-jacket, hair and accessory. WebGL 2 is required for this mode. The normal
-gallery stays available without 3D.
+**Enter the museum** opens the avatar picker. Choose a skin tone, jacket,
+hair and accessory, then start in the Grand Hall. Its four arches lead to
+the exhibition rooms. Each room has a central arch back to the Hall.
+**Take a guided tour** starts a solo walk to Sunday enamel, Platform seven
+and The last frame. Select Next exhibit at your own pace and finish in the Hall.
 
-[Choose a visitor](docs/gallery/visitor.webp) · [Visit the hall](docs/gallery/hall.webp)
+**Browse collection** works without WebGL 2. Shared exhibit links skip the
+entrance. Select **Walk through** in the gallery to approach the current exhibit
+in 3D. Select the museum logo to return to the entrance.
+
+[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/grand-hall.webp)
 
 - Move with WASD, arrow keys, the joystick or a tap on the floor.
 - Approach a display and press E or tap the prompt. You can also tap a display
   to walk to it and open its story. Read aloud appears when your browser
   offers an English voice that runs on your device.
-- Follow the two archways to adjacent rooms. The room guide at the top
-  lets you jump to a room or a particular object. Each hall shows up to
+- The gold arrow on the minimap shows position and heading. A dashed line
+  follows a planned walk. Teal dots mark nearby shared visitors. Tap the
+  map to walk to a numbered destination, jump rooms or check the spaces
+  and stories you have explored during this visit. Each hall shows up to
   three exhibits. Select an object in the guide to visit its section.
 - Choose **Walk to curator’s desk** in the guide to contribute an object.
   After publishing, your visitor heads to its display.
@@ -71,11 +102,26 @@ stays in view as submissions arrive. Copy exhibit link opens a specific
 object even outside the first page. These links work on the same deployment
 while the exhibit is public. Local development links only work on your machine.
 
-To smoke test, open the gallery in two tabs. In one, choose **Add an object**,
-preview a JPEG, PNG or WebP up to 5 MB, fill in the title and story, confirm
-permission and submit. The second tab should show the new object without a
-reload. Open it and check the image and story. Only use content you can share
-publicly. Uploads are anonymous and public. Before public launch consider
+## Capture an exhibit
+
+From **Add an object** or the curator’s desk, take a photo on a supported
+phone, choose an existing photo, record up to a minute of audio, or combine
+a photo and a recording. A title and permission to share are required.
+Written stories, credit, location and room selection are optional. The room
+suggestion uses only the title and written story. Audio stays in the visitor’s
+own voice and is not transcribed. Voice-only exhibits use a framed sound wave.
+
+Use HTTPS or localhost for microphone access. Photos up to 30 MB are resized
+locally to a maximum edge of 1920 pixels and re-encoded as JPEG without EXIF.
+Recordings use MP4, WebM or Ogg depending on browser support. Convex checks
+the declared media type and 5 MB limit per file. The one-minute timer is a
+client-side recording limit. Uploads start only on submission.
+
+To smoke test locally, open the gallery in two tabs. Preview a photo and voice
+clip, confirm permission and submit. Open the new exhibit in the second tab
+and play the recording. Repeat with just a photo and just audio. Test declining
+microphone permission and retrying after a failed upload. Only share content
+you can make public. Uploads are anonymous. Before promoting the site, consider
 rate limits, moderation and cleanup for abandoned uploads.
 
 Adapted from the [Convex React Vite template](https://github.com/convex/templates/tree/main/template-react-vite)
