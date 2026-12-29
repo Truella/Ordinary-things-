@@ -57,3 +57,34 @@ test(
     }
   },
 );
+
+test(
+  "Vintage reactions count each browser once, allow changes and undo",
+  { skip: process.env.TEST_LOCAL_CONVEX !== "1" },
+  async () => {
+    const client = new ConvexHttpClient("http://127.0.0.1:3210", {
+      logger: false,
+    });
+    const a = { exhibit: "tin", token: crypto.randomUUID() };
+    const b = { ...a, token: crypto.randomUUID() };
+    const { remember, reactions } = api.myFunctions;
+    const read = (who) => client.query(reactions, who);
+    const vote = (who, choice) => client.mutation(remember, { ...who, choice });
+    const before = (await read(a)).counts;
+    try {
+      await Promise.all([vote(a, 0), vote(b, 0)]);
+      await vote(a, 0);
+      assert.equal((await read(b)).counts[0], before[0] + 2);
+      await vote(b, 2);
+      assert.equal((await read(a)).counts[0], before[0] + 1);
+      assert.equal((await read(a)).counts[2], before[2] + 1);
+      assert.equal((await read(b)).choice, 2);
+      await assert.rejects(vote(a, 4));
+      await assert.rejects(vote({ ...a, exhibit: "invalid" }, 0));
+    } finally {
+      await vote(a, null);
+      await vote(b, null);
+    }
+    assert.deepEqual((await read(a)).counts, before);
+  },
+);

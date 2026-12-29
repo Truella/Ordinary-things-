@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import type { Room } from "../../convex/rooms";
+import type { Space } from "../../convex/rooms";
 import type { Look } from "../../convex/appearance";
 import type { Controls } from "./controls";
 import type { Peer } from "./Scene";
@@ -13,7 +13,7 @@ export default function Presence({
   update,
   heart,
 }: {
-  room: Room;
+  room: Space;
   section: number;
   look: Look;
   ctrl: Controls;

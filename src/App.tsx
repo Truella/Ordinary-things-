@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  Component,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -22,12 +14,13 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { api } from "../convex/_generated/api";
-import { rooms, type Room } from "../convex/rooms";
-import { samples, number, type Exhibit } from "./collection";
+import { galleries, type Gallery } from "../convex/rooms";
+import { inRoom, samples, number, type Exhibit } from "./collection";
+import Entrance, { type VisitMode } from "./Entrance";
 import { Contribution } from "./Contribution";
-import { Photo, Story, Rooms, About, Share } from "./Exhibits";
+import { Photo, Decades, Story, Rooms, About, Share } from "./Exhibits";
 
-const Walk = lazy(() => import("./walk/Tour"));
+import Visit from "./Visit";
 type Panel =
   | "rooms"
   | "about"
@@ -49,9 +42,10 @@ function exhibitHash() {
 }
 
 function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
-  const [walking, walk] = useState(false);
-  const [room, filter] = useState<Room>();
-  const [indexRoom, setIndexRoom] = useState<Room>();
+  const [entrance, welcome] = useState(() => !exhibitHash());
+  const [walking, walk] = useState<VisitMode>();
+  const [room, filter] = useState<Gallery>();
+  const [indexRoom, setIndexRoom] = useState<Gallery>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
   const [panel, open] = useState<Panel>();
   const [pending, setPending] = useState(false);
@@ -60,10 +54,8 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const trigger = useRef<HTMLElement | null>(null);
   const read = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const catalog = indexRoom
-    ? items.filter((entry) => entry.room === indexRoom)
-    : items;
-  const visible = room ? items.filter((item) => item.room === room) : items;
+  const catalog = indexRoom ? inRoom(items, indexRoom) : items;
+  const visible = room ? inRoom(items, room) : items;
   const index = Math.max(
     0,
     visible.findIndex((item) => item._id === id),
@@ -100,18 +92,24 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   }
   function step(delta: number) {
     if (room && visible.length === 1) {
-      enter(rooms[(rooms.indexOf(room) + delta + rooms.length) % rooms.length]);
+      enter(
+        galleries[
+          (galleries.indexOf(room) + delta + galleries.length) %
+            galleries.length
+        ],
+      );
       return;
     }
     go(visible[(index + delta + visible.length) % visible.length]._id, delta);
   }
-  function enter(next?: Room) {
+  function enter(next?: Gallery) {
     filter(next);
-    go((items.find((entry) => !next || entry.room === next) ?? items[0])._id);
+    go((next ? inRoom(items, next)[0] : items[0])._id);
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (walking || panel || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (entrance || walking || panel || e.altKey || e.ctrlKey || e.metaKey)
+        return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -132,16 +130,33 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
 
   if (walking)
     return (
-      <Suspense fallback={<p className="notice">Opening the museum…</p>}>
-        <Walk
-          start={item}
-          offline={!!offline}
-          exit={() => walk(false)}
-          items={items}
-          loadMore={loadMore}
-          loading={loading}
-        />
-      </Suspense>
+      <Visit
+        contribute={() => {
+          walk(undefined);
+          show("add");
+        }}
+        start={item}
+        offline={!!offline}
+        mode={walking}
+        exit={() => walk(undefined)}
+        items={items}
+        loadMore={loadMore}
+        loading={loading}
+      />
+    );
+  if (entrance)
+    return (
+      <Entrance
+        offline={!!offline}
+        visit={(mode) => {
+          welcome(false);
+          if (mode !== "gallery") walk(mode);
+        }}
+        contribute={() => {
+          welcome(false);
+          show("add");
+        }}
+      />
     );
   const titleWords = item.title.split(" ");
   const last = titleWords.pop();
@@ -150,7 +165,10 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
       <header>
         <button
           className="brand"
-          onClick={() => enter()}
+          onClick={() => {
+            enter();
+            welcome(true);
+          }}
           aria-label="Museum of Ordinary Things, home"
         >
           <img src="/museum.svg" alt="" />
@@ -203,7 +221,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
         }}
       >
         <div
-          data-room={rooms.indexOf(item.room)}
+          data-room={galleries.indexOf(item.room)}
           className="architecture"
           aria-hidden="true"
         />
@@ -215,7 +233,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
           transition={{ duration: 0.45 }}
         >
           <button className="kicker room-link" onClick={() => show("rooms")}>
-            Room {number(rooms.indexOf(item.room) + 1)} <span /> {item.room}{" "}
+            Room {number(galleries.indexOf(item.room) + 1)} <span /> {item.room}{" "}
             <ChevronDown />
           </button>
           <h1
@@ -229,13 +247,15 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
           >
             {titleWords.join(" ")} <i>{last}</i>
           </h1>
-          <p className="excerpt">
-            “
-            {excerpt.length > 119
-              ? excerpt.slice(0, 116).trimEnd() + "…"
-              : excerpt}
-            ”
-          </p>
+          {excerpt && (
+            <p className="excerpt">
+              “
+              {excerpt.length > 119
+                ? excerpt.slice(0, 116).trimEnd() + "…"
+                : excerpt}
+              ”
+            </p>
+          )}
           <div className="credit">
             {item.isDemo
               ? "Fictional exhibit"
@@ -243,7 +263,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
             {item.location && " · " + item.location}
           </div>
           <div className="tour-actions">
-            <button className="pill tour-start" onClick={() => walk(true)}>
+            <button className="pill tour-start" onClick={() => walk("gallery")}>
               <Footprints /> Walk through
             </button>
             <button
@@ -251,7 +271,12 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
               className="pill read"
               onClick={() => show("story")}
             >
-              Read the story <ArrowUpRight />
+              {item.audioUrl
+                ? "Listen to the story"
+                : item.story
+                  ? "Read the story"
+                  : "View details"}{" "}
+              <ArrowUpRight />
             </button>
           </div>
         </motion.div>
@@ -368,18 +393,23 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 <Photo item={item} />
                 <h2 id="panel-title">{item.title}</h2>
                 <button className="text-btn" onClick={() => show("story")}>
-                  Read the story <ArrowUpRight />
+                  {item.audioUrl
+                    ? "Listen to the story"
+                    : item.story
+                      ? "Read the story"
+                      : "View details"}{" "}
+                  <ArrowUpRight />
                 </button>
               </>
             )}
-            {panel === "story" && <Story item={item} />}
+            {panel === "story" && <Story item={item} offline={!!offline} />}
             {panel === "add" &&
               (offline ? (
                 <>
                   <h2 id="panel-title">Sample collection</h2>
                   <p>
                     This gallery is read-only. Connect the museum to Convex to
-                    publish a photograph and story.
+                    publish a photo or recording.
                   </p>
                 </>
               ) : (
@@ -412,8 +442,9 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                     Your object is now part of the museum.
                   </h2>
                   <p>
-                    Find it in <strong>{item.room}</strong> or share its exhibit
-                    link.
+                    Find it in <strong>{item.room}</strong>
+                    {item.vintage && " and the Vintage Wing"} or share its
+                    exhibit link.
                   </p>
                   <Share item={item} />
                   <button className="pill dark" onClick={dismiss}>
@@ -428,7 +459,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 <span className="kicker">Museum index</span>
                 <h2 id="panel-title">All objects</h2>
                 <div className="filters">
-                  {[undefined, ...rooms].map((r) => (
+                  {[undefined, ...galleries].map((r) => (
                     <button
                       key={r ?? "all"}
                       aria-pressed={r === indexRoom}
@@ -438,6 +469,15 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                     </button>
                   ))}
                 </div>
+                {indexRoom === "Vintage Wing" && (
+                  <Decades
+                    items={catalog}
+                    jump={(it) => {
+                      filter(indexRoom);
+                      go(it._id);
+                    }}
+                  />
+                )}
                 <div className="tiles">
                   {catalog.map((entry) => (
                     <button
@@ -452,6 +492,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                       </span>
                       <strong>{entry.title}</strong>
                       <small>
+                        {entry.vintage && entry.vintage + " · "}
                         {entry.isDemo ? "Fictional exhibit" : entry.room}
                       </small>
                     </button>
@@ -492,7 +533,10 @@ function Live() {
     const timer = setTimeout(() => setSlow(true), 8000);
     return () => clearTimeout(timer);
   }, []);
-  if (status === "LoadingFirstPage" || (external && linked === undefined))
+  if (
+    link &&
+    (status === "LoadingFirstPage" || (external && linked === undefined))
+  )
     return slow ? (
       <Retry />
     ) : (
@@ -505,6 +549,7 @@ function Live() {
   return (
     <Exhibition
       items={[...results, ...extra, ...samples]}
+      offline={slow && status === "LoadingFirstPage"}
       missing={!!external && linked === null}
       loading={status === "LoadingMore"}
       loadMore={status === "Exhausted" ? undefined : () => loadMore(36)}

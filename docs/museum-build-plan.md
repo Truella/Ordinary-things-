@@ -1,4 +1,7 @@
 # Museum of Ordinary Things
+
+> Historical MVP brief. See the [current redesign roadmap](redesign.md) for the walkable museum and subsequent phases.
+
 ## Phase-by-phase build and submission plan
 
 **Source of truth:** museum-prd.md. This plan assumes a new project, a coding agent, existing access to deployment accounts, and a deadline close enough that shipping matters more than extra features.

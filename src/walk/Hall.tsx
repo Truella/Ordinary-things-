@@ -6,7 +6,7 @@ import {
   Texture,
   TextureLoader,
 } from "three";
-import { rooms, type Room } from "../../convex/rooms";
+import { rooms, type Space } from "../../convex/rooms";
 import type { Exhibit } from "../collection";
 import type { Stop, Point } from "./navigation";
 
@@ -186,7 +186,7 @@ function Picture({ item }: { item: Exhibit }) {
     </>
   );
 }
-function Portal({ room }: { room: Room }) {
+function Portal({ room }: { room: Space }) {
   return (
     <>
       <Box at={[0, 1.52, -0.49]} size={[2.38, 3.04, 0.2]} color="#201a15" />
@@ -287,31 +287,99 @@ function Planter({ x }: { x: number }) {
     </group>
   );
 }
+function Clock() {
+  return (
+    <group position={[-2.42, 0, -5.14]}>
+      <Box at={[0, 1.63, 0]} size={[1.14, 3.26, 0.52]} color="#32190f" />
+      <Box at={[0, 1.18, 0.27]} size={[0.72, 1.75, 0.04]} color="#1a1511" />
+      {[0.19, 2.14, 3.28].map((y) => (
+        <Box key={y} at={[0, y, 0]} size={[1.32, 0.1, 0.64]} color={brass} />
+      ))}
+      <Box at={[0, 1.48, 0.31]} size={[0.04, 1.28, 0.05]} color={brass} />
+      <mesh position={[0, 0.81, 0.32]}>
+        <circleGeometry args={[0.24, 24]} />
+        <meshStandardMaterial color={brass} />
+      </mesh>
+      <mesh position={[0, 2.7, 0.3]}>
+        <circleGeometry args={[0.49, 40]} />
+        <meshBasicMaterial color="#ffe0a5" />
+      </mesh>
+      {Array.from({ length: 12 }, (_, i) => (
+        <group key={i} position={[0, 2.7, 0.32]} rotation-z={(i * Math.PI) / 6}>
+          <Box at={[0, 0.4, 0]} size={[0.03, 0.09, 0.02]} color={wood} />
+        </group>
+      ))}
+      {[1, -1].map((d) => (
+        <group key={d} position={[0, 2.7, 0.35]} rotation-z={d}>
+          <Box
+            at={[0, d === 1 ? 0.1 : 0.16, 0]}
+            size={[0.04, d === 1 ? 0.2 : 0.32, 0.02]}
+            color={wood}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
 export function Hall({
   room,
   stops,
   tap,
   target,
 }: {
-  room: Room;
+  room: Space;
   stops: Stop[];
   tap: (p: Point) => void;
   target: (s: Stop) => void;
 }) {
-  const wall = ["#854536", "#174344", "#345976", "#61354b"][
-    rooms.indexOf(room)
-  ];
+  const hub = room === "Grand Hall";
+  const vintage = room === "Vintage Wing";
+  const wall = vintage
+    ? "#61351e"
+    : hub
+      ? "#153e32"
+      : ["#854536", "#174344", "#345976", "#61354b"][rooms.indexOf(room)];
   return (
     <>
       <hemisphereLight args={["#fff3e0", "#d0a175", 1.55]} />
       <directionalLight
         position={[-4, 8, 5]}
         intensity={1.65}
-        color="#fff0db"
+        color={vintage ? "#ffca80" : "#fff0db"}
       />
       <Floor onTap={tap} />
-      <Planter x={-2.42} />
-      <Planter x={2.42} />
+      {hub ? (
+        <>
+          <group rotation-x={-Math.PI / 2} position={[0, 0.019, 0]}>
+            <mesh>
+              <circleGeometry args={[1.95, 64]} />
+              <meshStandardMaterial color="#193d35" />
+            </mesh>
+            {[1.25, 1.76, 1.89].map((r) => (
+              <mesh key={r} position-z={0.003}>
+                <ringGeometry args={[r, r + 0.034, 64]} />
+                <meshStandardMaterial color={brass} />
+              </mesh>
+            ))}
+            {Array.from({ length: 16 }, (_, i) => (
+              <group key={i} rotation-z={(i * Math.PI) / 8}>
+                <mesh
+                  position={[0, 0.78, 0.006]}
+                  scale={[0.15, i % 2 ? 0.45 : 0.83, 1]}
+                >
+                  <circleGeometry args={[1, 4]} />
+                  <meshStandardMaterial color={i % 2 ? brass : stone} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        </>
+      ) : (
+        <>
+          {vintage ? <Clock /> : <Planter x={-2.42} />}
+          <Planter x={2.42} />
+        </>
+      )}
       {[-1, 1].map((d) => (
         <group key={d} position={[d * 3.25, 4.54, -2.85]}>
           <Box at={[0, 0.72, 0]} size={[0.04, 1.48, 0.04]} color={brass} />
@@ -355,12 +423,7 @@ export function Hall({
       <Box at={[0, 3, -5.84]} size={[14, 6, 0.3]} color={wall} />
       <Box at={[0, 1, -5.63]} size={[14, 2, 0.13]} color={wood} />
       <Box at={[0, 2, -5.51]} size={[14, 0.075, 0.12]} color={brass} />
-      <Sign
-        text="C U R A T O R"
-        width={3.15}
-        height={0.49}
-        at={[0, 2.85, -5.61]}
-      />
+      <Sign text={room} width={3.15} height={0.49} at={[0, 4.78, -5.33]} />
       {[-1, 1].map((d) => (
         <group key={d}>
           <Box at={[6.96 * d, 3, 0]} size={[0.12, 6, 12]} color={wall} />
@@ -390,7 +453,7 @@ export function Hall({
               <Shade at={[5.88 * d, 0.014, z]} size={[3, 4]} light />
             </group>
           ))}
-          {[d * 2.65].map((x) => (
+          {[d * (hub ? 3.87 : 2.65)].map((x) => (
             <group key={x}>
               <mesh position={[x, 2.63, -5.42]}>
                 <cylinderGeometry args={[0.15, 0.21, 5.26, 16]} />
@@ -423,14 +486,20 @@ export function Hall({
           }}
         >
           {s.kind === "door" ? (
-            <Portal room={s.room} />
+            <group scale-x={hub ? 0.85 : 1}>
+              <Portal room={s.room} />
+            </group>
           ) : s.kind === "desk" ? (
             <Desk />
           ) : (
             <>
               <Shade at={[0, 0.01, 0]} size={[5, 5]} light />
               <Shade at={[0.08, 0.02, 0.12]} size={[3.5, 3]} />
-              <Box at={[0, 0.69, 0]} size={[1.32, 1.38, 1.32]} color={stone} />
+              <Box
+                at={[0, 0.69, 0]}
+                size={[1.32, 1.38, 1.32]}
+                color={vintage ? "#512b1e" : stone}
+              />
               <Box
                 at={[0, 0.09, 0]}
                 size={[1.45, 0.18, 1.45]}
@@ -443,7 +512,10 @@ export function Hall({
                 color="#fff0d2"
               />
               <Sign
-                text={s.item.title.slice(0, 30)}
+                text={
+                  (vintage ? s.item.vintage + " · " : "") +
+                  s.item.title.slice(0, 30)
+                }
                 width={1.2}
                 height={0.31}
                 at={[0, 0.91, 0.67]}

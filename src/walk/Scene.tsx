@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import type { Look, Pose } from "../../convex/appearance";
-import type { Room } from "../../convex/rooms";
+import type { Space } from "../../convex/rooms";
 import { Hall, Shade, Sign } from "./Hall";
 import { Avatar } from "./Avatar";
 import { type Stop } from "./navigation";
@@ -20,7 +20,7 @@ export function Scene({
   peers,
   heart,
 }: {
-  room: Room;
+  room: Space;
   look: Look;
   stops: Stop[];
   ctrl: Controls;
@@ -70,17 +70,18 @@ export function Scene({
     }
     // Hide foreground displays when the camera follows a visitor behind them.
     for (const child of display.current?.children ?? []) {
-      if (child.name === "art")
+      if (child.name === "art" || child.name === "desk")
         child.visible = !(
           child.position.z > pos.z + 0.9 &&
-          Math.abs(child.position.x - pos.x) < 1.15
+          Math.abs(child.position.x - pos.x) <
+            (child.name === "desk" ? 2 : 1.15)
         );
     }
     const portrait = size.width < size.height;
     const follow = portrait ? 1 : 0.78;
     cameraPos.set(
       pos.x * follow,
-      portrait ? 4.35 : 4.1,
+      (portrait ? 4.35 : 4.1) + (ctrl.previous?.kind === "art" ? 0.9 : 0),
       pos.z + (portrait ? 6 : 5.15),
     );
     camera.position.lerp(

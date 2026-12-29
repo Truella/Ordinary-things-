@@ -1,25 +1,39 @@
 import type { Exhibit } from "../collection";
-import { rooms, type Room } from "../../convex/rooms";
+import { rooms, galleries, type Space } from "../../convex/rooms.ts";
 export type Point = { x: number; z: number };
 export type Stop = Point &
   (
-    | { kind: "door"; room: Room }
+    | { kind: "door"; room: Space }
     | { kind: "desk" }
     | { kind: "art"; item: Exhibit }
   );
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.z - b.z);
-export function layout(room: Room, items: Exhibit[]): Stop[] {
-  const i = rooms.indexOf(room);
+export function layout(room: Space, items: Exhibit[]): Stop[] {
+  if (room === "Grand Hall")
+    return [
+      ...galleries.map((room, i) => ({
+        kind: "door" as const,
+        room,
+        x: (i - 2) * 2.58,
+        z: -5.1,
+      })),
+      { kind: "desk", x: -3.5, z: 0 },
+      ...items
+        .slice(0, 1)
+        .map((item) => ({ kind: "art" as const, item, x: 3.25, z: 0 })),
+    ];
+  const i = room === "Vintage Wing" ? 4 : rooms.indexOf(room);
   return [
     { kind: "door", x: -4.45, z: -5.1, room: rooms[(i + 3) % 4] },
     { kind: "door", x: 4.45, z: -5.1, room: rooms[(i + 1) % 4] },
-    { kind: "desk", x: 0, z: -4.65 },
+    { kind: "door", x: 0, z: -5.1, room: "Grand Hall" },
+    { kind: "desk", x: -4, z: 1.5 },
     ...items.map((item, k) => ({
       kind: "art" as const,
       item,
-      x: [0, -4, 4][k],
-      z: k === 0 ? -0.65 : 0.4,
+      x: [2.5, -2.5, 4][k],
+      z: k === 2 ? 1.55 : -1.55,
     })),
   ];
 }

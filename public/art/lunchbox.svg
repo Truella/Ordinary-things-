@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<defs><linearGradient id="red" x2=".2" y2="1"><stop stop-color="#f58552"/><stop offset=".4" stop-color="#bd4325"/><stop offset="1" stop-color="#7a2318"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe49e"/><stop offset="1" stop-color="#c47a26"/></linearGradient>
+<g id="spoon" fill="#ffe5a4"><ellipse cy="-39" rx="18" ry="29"/><rect x="-5" y="-20" width="10" height="79" rx="5"/></g></defs>
+<ellipse cx="250" cy="424" rx="202" ry="31" opacity=".29"/>
+<g transform="rotate(-7 250 250)">
+<rect x="154" y="73" width="192" height="103" rx="39" fill="none" stroke="#753519" stroke-width="34"/><rect x="154" y="67" width="192" height="103" rx="39" fill="none" stroke="url(#gold)" stroke-width="27"/>
+<rect x="51" y="140" width="398" height="279" rx="54" fill="url(#red)" stroke="#71251d" stroke-width="7"/>
+<rect x="40" y="129" width="420" height="74" rx="24" fill="url(#gold)"/>
+<rect x="74" y="224" width="352" height="165" rx="35" fill="#1c514a" stroke="#ffca71" stroke-width="6"/>
+<path d="M87 306l44-55 45 55-45 55zm235 0 45-55 45 55-45 55z" stroke="#f6b460" stroke-width="8" fill="#ae432c"/>
+<circle cx="250" cy="306" r="75" fill="#923624" stroke="#ffca71" stroke-width="5"/>
+<use href="#spoon" transform="translate(250 311) rotate(35)"/><use href="#spoon" transform="translate(250 311) rotate(-35)"/>
+<rect x="193" y="159" width="114" height="59" rx="13" fill="#763320"/><rect x="198" y="151" width="104" height="55" rx="12" fill="#df5b30"/><path d="M220 181h60" stroke="#f9985f" stroke-width="7"/></g>
+</svg>

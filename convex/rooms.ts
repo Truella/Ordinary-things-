@@ -7,6 +7,8 @@ export const rooms = [
 ] as const;
 export type Room = (typeof rooms)[number];
 
+export type Space = Gallery | "Grand Hall";
+
 const themes = [
   "home house ritual morning coffee tea kitchen cup dinner meal bake cooking garden recipe bread breakfast apartment room",
   "trip road train travel travels traveling travelling airport abroad flight suitcase journey vacation holiday bus station ticket country passport coast moved car miles map",
@@ -26,3 +28,34 @@ export function suggestRoom(title: string, story: string): Room {
   });
   return rooms[scores.indexOf(Math.max(...scores))];
 }
+
+export const galleries = [...rooms, "Vintage Wing"] as const;
+export type Gallery = (typeof galleries)[number];
+export const eras = [
+  "1950s–60s",
+  "1970s",
+  "1980s",
+  "1990s",
+  "2000s",
+  "2010s",
+] as const;
+export function eraOf(date?: string) {
+  if (!date || !/^(19[5-9]|20[01])([0-9]|0s)$/.test(date)) return undefined;
+  return eras[Math.max(0, Number(date.slice(0, 3)) - 196)];
+}
+export const memories = [
+  "I had one",
+  "My family had one",
+  "I miss this",
+  "New to me",
+] as const;
+export const sampleIds = [
+  "camera",
+  "cup",
+  "train",
+  "tape",
+  "key",
+  "tin",
+  "lunchbox",
+  "lantern",
+] as const;

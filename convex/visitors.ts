@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { visitorFields, roomValidator } from "./schema";
+import { visitorFields, spaceValidator } from "./schema";
 import { skin, hair, coats, extras } from "./appearance";
 
 const lifetime = 25000;
@@ -68,7 +68,7 @@ export const leave = mutation({
   },
 });
 export const list = query({
-  args: { room: roomValidator },
+  args: { room: spaceValidator },
   handler: async (ctx, { room }) => {
     const rows = await ctx.db
       .query("visitors")

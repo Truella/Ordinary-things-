@@ -2,22 +2,22 @@
 
 - **Project:** Museum of Ordinary Things
 - **Event:** Build Break
-- **What it does:** A gallery pairs everyday objects with the stories behind them.
-- **Live app:** not deployed
+- **What it does:** Visitors walk through a shared museum of everyday objects, photographs and voice memories.
+- **Live app:** https://fantastic-grasshopper-159.eu-west-1.convex.site
 - **Repo:** https://github.com/Truella/Ordinary-things-
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
-- **Components:** none
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://fantastic-grasshopper-159.eu-west-1.convex.cloud
+- **Components:** @convex-dev/static-hosting
 - **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage, scheduled functions
+- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage, scheduled functions, static hosting
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-29T13:16:40Z
+- **Last updated:** 2026-12-29T19:11:08Z
 
 ## Partner evidence
 
-- **Convex:** Validates contributions, stores images and shares live visitor positions (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`).
+- **Convex:** Validates contributions, stores photos and voice recordings, shares live visitor positions and counts exhibit reactions. Static hosting serves the gallery and 3D tour on the development deployment (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`, `convex/convex.config.ts`).
 
 ## Log
 
@@ -52,3 +52,34 @@ the curator’s desk. Shared visits use Convex to sync movement and hearts,
 then remove inactive visitors (`src/walk/Tour.tsx`, `convex/visitors.ts`).
 Tested two browsers together, the mobile joystick, doors, the contribution
 flow and automatic cleanup against local Convex.
+
+### 2026-12-29 - working tree
+Configured Convex to serve the gallery and 3D tour with separate development
+and production commands (`convex/convex.config.ts`, `package.json`).
+Verified all 22 build files and direct links on a local Convex server.
+Published the museum to Convex Development and verified all 22 hosted files
+against the build. Two browsers joined the same room on the live site.
+Tested the joystick in a mobile viewport. Production remains unpublished.
+
+### 2026-12-29 - working tree
+Visitors can share a photo, a voice memory or both from the gallery or curator’s
+desk. Recordings play in the story panel (`src/capture.ts`, `src/Contribution.tsx`,
+`src/Exhibits.tsx`, `convex/myFunctions.ts`). Tested all three upload paths and
+retry locally. Verified 23 files on Convex Development and checked previews,
+playback and microphone denial with simulated media in a mobile viewport.
+
+### 2026-12-29 - working tree
+Added an illustrated entrance, a walkable Grand Hall, four return routes and a
+three-story tour with half-height story panels (`src/Entrance.tsx`, `src/walk/Tour.tsx`).
+The floor plan tracks heading, route, nearby shared visitors and visit progress
+(`src/walk/FloorPlan.tsx`, `src/walk/controls.ts`). Tested two sessions locally.
+Verified all 24 hosted files, the tour and a direct exhibit link on Convex Development.
+
+### 2026-12-29 - 853b68f
+Opened the Vintage Wing from the Grand Hall added in 2f37ed1. Contributors
+can choose a year or decade to display one exhibit in both its themed room
+and the wing. Convex counts changeable reactions by browser
+(`convex/myFunctions.ts`, `src/Exhibits.tsx`). Added three fictional stories,
+tour controls and a 2D route for browsers without WebGL 2 (`src/Visit.tsx`).
+Verified both views in mobile Chromium emulation and checked an upload in
+both collections locally. All 17 tests passed with local Convex.
