@@ -974,3 +974,29 @@ input[type="checkbox"] {
     font-size: 2rem;
   }
 }
+.tour-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tour-actions .pill {
+  height: 50px;
+  gap: 10px;
+}
+.tour-start {
+  background: var(--gold);
+}
+.tour-start:hover {
+  background: var(--paper);
+}
+@media (max-width: 850px) {
+  .tour-actions {
+    justify-content: center;
+  }
+  .tour-actions .pill {
+    padding: 0 13px;
+    gap: 6px;
+    font-size: 0.84rem;
+    height: 44px;
+  }
+}

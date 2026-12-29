@@ -1,7 +1,16 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  Component,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { motion, MotionConfig } from "motion/react";
 import {
+  Footprints,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -18,6 +27,7 @@ import { samples, number, type Exhibit } from "./collection";
 import { Contribution } from "./Contribution";
 import { Photo, Story, Rooms, About, Share } from "./Exhibits";
 
+const Walk = lazy(() => import("./walk/Tour"));
 type Panel =
   | "rooms"
   | "about"
@@ -39,6 +49,7 @@ function exhibitHash() {
 }
 
 function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
+  const [walking, walk] = useState(false);
   const [room, filter] = useState<Room>();
   const [indexRoom, setIndexRoom] = useState<Room>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
@@ -100,7 +111,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   }
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (panel || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (walking || panel || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
@@ -119,6 +130,19 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
       ?.focus({ preventScroll: true });
   }, [panel]);
 
+  if (walking)
+    return (
+      <Suspense fallback={<p className="notice">Opening the museum…</p>}>
+        <Walk
+          start={item}
+          offline={!!offline}
+          exit={() => walk(false)}
+          items={items}
+          loadMore={loadMore}
+          loading={loading}
+        />
+      </Suspense>
+    );
   const titleWords = item.title.split(" ");
   const last = titleWords.pop();
   return (
@@ -218,13 +242,18 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
               : item.contributorName || "Anonymous"}
             {item.location && " · " + item.location}
           </div>
-          <button
-            ref={read}
-            className="pill read"
-            onClick={() => show("story")}
-          >
-            Read the story <ArrowUpRight />
-          </button>
+          <div className="tour-actions">
+            <button className="pill tour-start" onClick={() => walk(true)}>
+              <Footprints /> Walk through
+            </button>
+            <button
+              ref={read}
+              className="pill read"
+              onClick={() => show("story")}
+            >
+              Read the story <ArrowUpRight />
+            </button>
+          </div>
         </motion.div>
         <div className="mount">
           <motion.button

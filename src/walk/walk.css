@@ -1,0 +1,317 @@
+.dressing,
+.tour {
+  height: 100dvh;
+  position: relative;
+  background: #111b18;
+  isolation: isolate;
+}
+.dressing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: auto;
+}
+.portrait {
+  height: min(80dvh, 740px);
+  width: 100%;
+  align-self: center;
+  background: radial-gradient(ellipse closest-side, #94744c55, transparent);
+}
+.dressing:before {
+  position: absolute;
+  content: "";
+  inset: 0 50% 0 0;
+  z-index: -1;
+  background:
+    linear-gradient(#12201940, #0f1917c4),
+    url(/art/gallery.webp) center 25% / auto 195%;
+}
+.wardrobe {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(30px, 6vw, 108px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.wardrobe .kicker {
+  color: #8b5730;
+  margin-bottom: 18px;
+}
+.wardrobe h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  margin: 0 0 2rem;
+}
+.back,
+.tour-bar,
+.wave,
+.hint,
+.prompt,
+.joystick {
+  position: absolute;
+  z-index: 3;
+}
+.back,
+.tour-bar button,
+.visitors,
+.wave,
+.hint {
+  color: #fff8e4;
+  border-radius: 28px;
+  background: #0c1716dc;
+  padding: 12px 17px;
+  border: 1px solid #f9e7b83d;
+}
+.back {
+  top: 24px;
+  left: 24px;
+}
+.options {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.options > span {
+  width: 90px;
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+.options div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.options button {
+  padding: 8px 13px;
+  font-size: 0.84rem;
+  border: 1px solid #63573844;
+  border-radius: 28px;
+  min-height: 38px;
+}
+.options button[style] {
+  width: 38px;
+}
+.options button[aria-pressed="true"] {
+  outline: 2px solid #172720;
+  outline-offset: 2px;
+  background: #172720;
+  color: white;
+}
+.wardrobe .shared {
+  display: flex;
+  align-items: center;
+  margin: 0.3rem 0;
+}
+.wardrobe small {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+}
+.world {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.tour-bar {
+  inset: 18px 3% auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.tour-bar > *,
+.prompt button {
+  pointer-events: auto;
+}
+.tour-bar > div,
+.visitors {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour-bar button:hover,
+.wave:hover,
+.back:hover {
+  background: #354639;
+}
+.tour-bar .location {
+  font: 1.3rem var(--serif);
+  padding: 9px 18px;
+}
+.visitors {
+  font-size: 0.88rem;
+}
+.hint {
+  top: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 0.86rem;
+  width: max-content;
+  max-width: 86%;
+}
+.wave,
+.joystick {
+  bottom: max(28px, env(safe-area-inset-bottom));
+}
+.wave {
+  right: 4%;
+  padding: 16px;
+}
+.wave[aria-pressed="true"] {
+  color: #ff977e;
+}
+.prompt {
+  bottom: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  width: max-content;
+  max-width: 52%;
+}
+.prompt span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.prompt button {
+  max-width: 100%;
+  box-shadow: 0 4px 22px #0004;
+}
+kbd {
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 0.08rem 0.3rem;
+}
+.joystick {
+  width: 108px;
+  height: 108px;
+  left: 4%;
+  touch-action: none;
+  border-radius: 100%;
+  background: #0b161763;
+  border: 1px solid #ffffff85;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+}
+.joystick span {
+  width: 42px;
+  height: 42px;
+  background: #fff5d8d4;
+  border-radius: 50%;
+  box-shadow: 0 3px 6px #0003;
+}
+.story-tools {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  padding: 1rem;
+  border-top: 1px solid #26201833;
+}
+.story-tools button {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 850px) {
+  .dressing {
+    display: block;
+  }
+  .dressing:before {
+    inset: 0 0 auto;
+    height: 41dvh;
+  }
+  .portrait {
+    height: 41dvh;
+    position: sticky;
+    top: 0;
+    z-index: -1;
+  }
+  .wardrobe {
+    padding: 24px;
+    min-height: 59dvh;
+  }
+  .wardrobe h2 {
+    margin-bottom: 20px;
+  }
+  .wardrobe .kicker {
+    display: none;
+  }
+  .options {
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .options > span {
+    width: 78px;
+    font-size: 0.8rem;
+  }
+  .options div {
+    gap: 8px;
+  }
+  .options button {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    min-height: 32px;
+  }
+  .options button[style] {
+    width: 32px;
+  }
+  .back {
+    top: 12px;
+    left: 12px;
+    font-size: 0.84rem;
+    padding: 10px;
+  }
+  .tour-bar button,
+  .visitors {
+    padding: 10px;
+  }
+  .tour-bar .location {
+    padding: 10px 12px;
+    font-size: 1.02rem;
+  }
+  .tour-bar > button:first-child span,
+  .hint span,
+  kbd {
+    display: none;
+  }
+  .tour-bar > div,
+  .visitors {
+    gap: 3px;
+  }
+  .prompt {
+    bottom: 150px;
+    max-width: 83%;
+  }
+  .hint {
+    top: 73px;
+  }
+}
+.hint {
+  top: auto;
+  bottom: 24px;
+  pointer-events: none;
+  max-width: 60%;
+}
+.walk-warning {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px;
+  background: #111b18;
+}
+@media (max-width: 850px) {
+  .hint {
+    bottom: 146px;
+    max-width: 82%;
+  }
+}
+.story-tools {
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}

@@ -4,7 +4,27 @@ import { v } from "convex/values";
 import { rooms } from "./rooms";
 export const roomValidator = v.union(...rooms.map((room) => v.literal(room)));
 
+export const visitorFields = {
+  section: v.optional(v.number()),
+  room: roomValidator,
+  look: v.object({
+    name: v.string(),
+    skin: v.number(),
+    coat: v.number(),
+    hair: v.number(),
+    extra: v.number(),
+  }),
+  pose: v.object({ x: v.number(), z: v.number(), yaw: v.number() }),
+};
 export default defineSchema({
+  visitors: defineTable({
+    ...visitorFields,
+    token: v.string(),
+    updated: v.number(),
+    heartAt: v.optional(v.number()),
+  })
+    .index("by_token", ["token"])
+    .index("by_room", ["room", "updated"]),
   exhibits: defineTable({
     title: v.string(),
     room: v.optional(roomValidator),
