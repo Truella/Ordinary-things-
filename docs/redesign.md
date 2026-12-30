@@ -8,13 +8,13 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 
 ## 1 · Arrival and wayfinding
 
-- [x] Illustrate the entrance with recognisable objects. Give Explore, guided tour, contribution and the lightweight gallery clear paths. Keep shared exhibit links direct.
+- [x] Use a photograph of a film camera and travel prints at the entrance. Give Explore, guided tour, contribution and the lightweight gallery clear paths. Keep shared exhibit links direct.
 - [x] Add a walkable Grand Hall with five labelled doors, a curator’s desk and return routes. Keep the centre aisle clear. Use the same coordinates for walking, obstacles and the map.
 - [x] Show position, heading, exits, pedestals, desk and nearby shared visitors on a collapsible map. Expand it to select a stop or jump rooms.
 - [x] Draw the auto-walk path on the map and count visited spaces and stories within the current visit.
 - [x] Add a physical directory, golden floor directions, cross-room auto-walk, pinch zoom, pan and recenter. Save progress between visits and mark new additions. Use accurate aggregate counts before displaying totals at the entrance. Never count solo visitors as shared.
 - [x] Add a wave, new room materials and lighting.
-- [ ] Compare the entrance illustration to the actual hall on phones. Keep reduced motion, keyboard access and a non-WebGL route.
+- [ ] Check the entrance photograph and the Hall on physical phones. Keep reduced motion, keyboard access and a non-WebGL route.
 
 **Check** Walk from the entrance to every room and back. Test map alignment during taps, keyboard movement, touch and two shared visits. Visitors should reach an exhibit without learning controls first.
 

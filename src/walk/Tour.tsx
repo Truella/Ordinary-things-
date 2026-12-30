@@ -192,6 +192,7 @@ export default function Tour(props: VisitProps) {
   const [reveal, spotlight] = useState("");
   const [arrival, setArrival] = useState("");
   const [heart, react] = useState(false);
+  const [occupancy, count] = useState("…");
   const [peers, update] = useState<Peer[]>([]);
   const [failed, fail] = useState(false);
   const [section, page] = useState(() =>
@@ -378,51 +379,8 @@ export default function Tour(props: VisitProps) {
     (panel === "inspect" || panel === "arrival" || panel === "story") &&
     !items.some((it) => it._id === story._id);
   if (failed) return <LightTour {...props} />;
-  if (notice)
-    return (
-      <Dressing
-        initial={look}
-        shared={shared}
-        online={!offline}
-        back={panel === "welcome" ? exit : close}
-        enter={(next, live) => {
-          if (live && panel === "welcome") ctrl.spawn();
-          setLook(next);
-          share(live);
-          update([]);
-          close();
-        }}
-      />
-    );
   return (
-    <div className="tour" onPointerDown={() => hint(false)}>
-      <div className="world" onPointerDown={cancelJourney}>
-        <Canvas
-          frameloop="demand"
-          dpr={[1, 1.35]}
-          camera={{ position: [0, 4, 9], fov: 53, near: 0.08, far: 45 }}
-          onCreated={({ gl }) =>
-            gl.domElement.addEventListener("webglcontextlost", () => fail(true))
-          }
-        >
-          <color attach="background" args={["#162426"]} />
-          <fog attach="fog" args={["#27302e", 10, 25]} />
-          <Scene
-            key={room + offset}
-            guide={guide}
-            reveal={reveal}
-            room={room}
-            stops={stops}
-            ctrl={ctrl}
-            look={look}
-            peers={peers}
-            near={approach}
-            paused={!!panel}
-            visit={visit}
-            heart={heart}
-          />
-        </Canvas>
-      </div>
+    <>
       {shared && (
         <Presence
           room={room}
@@ -430,347 +388,446 @@ export default function Tour(props: VisitProps) {
           ctrl={ctrl}
           section={offset}
           update={update}
+          count={count}
           heart={heart}
         />
       )}
-      <MiniMap ctrl={ctrl} stops={stops} peers={peers} open={guide} />
-      <div className="tour-bar">
-        <button onClick={exit} aria-label="Back to gallery">
-          <ArrowLeft />
-          <span>Gallery</span>
-        </button>
-        <button className="location" aria-label="Room guide" onClick={guide}>
-          <MapIcon /> <span>{room}</span>
-        </button>
-        <div>
-          <span className="visitors">
-            <Users />
-            {shared ? peers.length + 1 : "Solo"}
-          </span>
-          <button onClick={() => show("look")} aria-label="Change avatar">
-            <Shirt />
-          </button>
-        </div>
-      </div>
-      {step >= 0 && !panel && (
-        <div className="hint tour-step">
-          {step + 1} / 3<button onClick={() => show("pause")}>Pause</button>
-          <button onClick={advanceTour}>
-            {step === 2 ? "Finish" : "Skip"}
-          </button>
-        </div>
-      )}
-      {destinationRoom && (
-        <button className="hint tour-step" onClick={cancelJourney}>
-          Walking to {destinationRoom} · Stop
-        </button>
-      )}
-      {step < 0 && intro && !near && !destinationRoom && (
-        <div className="hint">
-          Tap the floor to walk · Select an exhibit or doorway
-          <span> · WASD or arrows to move</span>
-        </div>
-      )}
-      <div onPointerDown={cancelJourney}>
-        <Joystick ctrl={ctrl} />
-      </div>
-      <RoomSound room={room} quiet={!!panel} />
-      <div className="prompt" aria-live="polite">
-        {near && (
-          <button className="pill" onClick={() => visit(near)}>
-            <kbd>E</kbd>
-            <span>{label(near)}</span>
-            <ArrowRight />
-          </button>
-        )}
-      </div>
-      <button
-        className="wave"
-        aria-label={shared ? "Send a heart" : "Show a heart"}
-        aria-pressed={heart}
-        onClick={() => react(true)}
-      >
-        <Heart fill={heart ? "currentColor" : "none"} />
-      </button>
-      {panel && (
-        <dialog
-          ref={dialog}
-          className={panel === "guide" ? "collection" : panel}
-          aria-labelledby="panel-title"
-          onCancel={(e) => {
-            e.preventDefault();
+      {notice ? (
+        <Dressing
+          initial={look}
+          shared={shared}
+          online={!offline}
+          back={panel === "welcome" ? exit : close}
+          enter={(next, live) => {
+            if (live && panel === "welcome") ctrl.spawn();
+            setLook(next);
+            share(live);
+            if (!live) update([]);
             close();
           }}
-        >
-          <div className="sheet">
-            <button
-              className="close"
-              disabled={pending}
-              aria-label="Close"
-              onClick={close}
+        />
+      ) : (
+        <div className="tour" onPointerDown={() => hint(false)}>
+          <div className="world" onPointerDown={cancelJourney}>
+            <Canvas
+              frameloop="demand"
+              dpr={[1, 1.35]}
+              camera={{ position: [0, 4, 9], fov: 53, near: 0.08, far: 45 }}
+              onCreated={({ gl }) =>
+                gl.domElement.addEventListener("webglcontextlost", () => {
+                  // Opening the wardrobe disposes the previous canvas.
+                  if (gl.domElement.isConnected) fail(true);
+                })
+              }
             >
-              <X />
+              <color attach="background" args={["#162426"]} />
+              <fog attach="fog" args={["#27302e", 10, 25]} />
+              <Scene
+                key={room + offset}
+                guide={guide}
+                reveal={reveal}
+                room={room}
+                stops={stops}
+                ctrl={ctrl}
+                look={look}
+                peers={peers}
+                near={approach}
+                paused={!!panel}
+                visit={visit}
+                heart={heart}
+              />
+            </Canvas>
+          </div>
+          <MiniMap ctrl={ctrl} stops={stops} peers={peers} open={guide} />
+          <div className="tour-bar">
+            <button onClick={exit} aria-label="Back to gallery">
+              <ArrowLeft />
+              <span>Gallery</span>
             </button>
-            {panel === "pause" && (
-              <>
-                <span className="kicker">Guided tour · {step + 1} of 3</span>
-                <h2 id="panel-title">Tour paused</h2>
-                <p>On our way to {route[step].title}.</p>
-                <button className="pill dark" onClick={close}>
-                  Resume tour
-                </button>
+            <button
+              className="location"
+              aria-label="Room guide"
+              onClick={guide}
+            >
+              <MapIcon /> <span>{room}</span>
+            </button>
+            <div>
+              <span
+                className="visitors"
+                title={
+                  shared
+                    ? "Visitors across all sections of this room"
+                    : "Solo visit"
+                }
+              >
+                <Users />
+                {shared ? occupancy : "Solo"}
+              </span>
+              <button onClick={() => show("look")} aria-label="Change avatar">
+                <Shirt />
+              </button>
+            </div>
+          </div>
+          {step >= 0 && !panel && (
+            <div className="hint tour-step">
+              {step + 1} / 3<button onClick={() => show("pause")}>Pause</button>
+              <button onClick={advanceTour}>
+                {step === 2 ? "Finish" : "Skip"}
+              </button>
+            </div>
+          )}
+          {destinationRoom && (
+            <button className="hint tour-step" onClick={cancelJourney}>
+              Walking to {destinationRoom} · Stop
+            </button>
+          )}
+          {step < 0 && intro && !near && !destinationRoom && (
+            <div className="hint">
+              Tap the floor to walk · Select an exhibit or doorway
+              <span> · WASD or arrows to move</span>
+            </div>
+          )}
+          <div onPointerDown={cancelJourney}>
+            <Joystick ctrl={ctrl} />
+          </div>
+          <RoomSound room={room} quiet={!!panel} />
+          <div className="prompt" aria-live="polite">
+            {near && (
+              <button className="pill" onClick={() => visit(near)}>
+                <kbd>E</kbd>
+                <span>{label(near)}</span>
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+          <button
+            className="wave"
+            aria-label={shared ? "Send a heart" : "Show a heart"}
+            aria-pressed={heart}
+            onClick={() => react(true)}
+          >
+            <Heart fill={heart ? "currentColor" : "none"} />
+          </button>
+          {panel && (
+            <dialog
+              ref={dialog}
+              className={panel === "guide" ? "collection" : panel}
+              aria-labelledby="panel-title"
+              onCancel={(e) => {
+                e.preventDefault();
+                close();
+              }}
+            >
+              <div className="sheet">
                 <button
-                  className="text-btn"
-                  onClick={() => {
-                    page(offset);
-                    setStep(-1);
-                    show(undefined);
-                  }}
+                  className="close"
+                  disabled={pending}
+                  aria-label="Close"
+                  onClick={close}
                 >
-                  End tour
+                  <X />
                 </button>
-              </>
-            )}
-            {panel === "guide" && (
-              <>
-                <span className="kicker">You are here · {room}</span>
-                <h2 id="panel-title">Where to next?</h2>
-                <p>
-                  Walk through the arches or pick a room. Tap an object to
-                  approach it. At the desk, add a memory of your own.
-                </p>
-                <div className="map-directory">
-                  <div>
-                    <FloorPlan
-                      interactive
-                      ctrl={ctrl}
-                      stops={stops}
-                      peers={peers}
-                    />
-                  </div>
-                  <div>
-                    {stops.map((stop, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          close();
-                          setStep(-1);
-                          requestAnimationFrame(() => ctrl.walkTo(stop, stops));
-                        }}
-                      >
-                        <b>{i + 1}</b>
-                        {label(stop)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <small>
-                  Gold arrow · You {shared && " / Teal dots · Nearby visitors"}
-                </small>
-                <div className="walk-across">
-                  <select
-                    aria-label="Walking destination"
-                    value={choice === room ? "" : choice}
-                    onChange={(e) => pick(e.target.value as Space)}
-                  >
-                    <option value="" disabled>
-                      Choose a room
-                    </option>
-                    {(["Grand Hall", ...galleries] as Space[])
-                      .filter((r) => r !== room)
-                      .map((r) => (
-                        <option key={r}>{r}</option>
-                      ))}
-                  </select>
-                  <button
-                    className="pill dark"
-                    disabled={choice === room}
-                    onClick={() => {
-                      if (
-                        matchMedia("(prefers-reduced-motion: reduce)").matches
-                      ) {
-                        go(choice);
-                        return;
-                      }
-                      setStep(-1);
-                      travel(choice);
-                      close();
-                    }}
-                  >
-                    Walk there
-                  </button>
-                </div>
-                <p className="journey-count">
-                  This visit · {visited.size} of {galleries.length + 1} spaces
-                  explored · {seen.size} {seen.size === 1 ? "story" : "stories"}{" "}
-                  opened
-                </p>
-                {previous.last > 0 && (
-                  <small>
-                    Earlier visits · {previous.rooms.size} spaces ·{" "}
-                    {previous.stories.size} stories
-                  </small>
-                )}
-                <div className="filters">
-                  <button
-                    aria-pressed={room === "Grand Hall"}
-                    onClick={() => go("Grand Hall")}
-                  >
-                    Grand Hall{" "}
-                    {visited.has("Grand Hall") ||
-                    previous.rooms.has("Grand Hall")
-                      ? "✓"
-                      : ""}
-                  </button>
-                  {galleries.map((r, i) => (
-                    <button
-                      key={r}
-                      aria-pressed={r === room}
-                      onClick={() => go(r)}
-                    >
-                      {number(i + 1)} · {r}{" "}
-                      {visited.has(r) || previous.rooms.has(r) ? "✓" : ""}
+                {panel === "pause" && (
+                  <>
+                    <span className="kicker">
+                      Guided tour · {step + 1} of 3
+                    </span>
+                    <h2 id="panel-title">Tour paused</h2>
+                    <p>On our way to {route[step].title}.</p>
+                    <button className="pill dark" onClick={close}>
+                      Resume tour
                     </button>
-                  ))}
-                </div>
-                {room === "Vintage Wing" && (
-                  <Decades items={exhibits} jump={(obj) => go(room, obj)} />
-                )}
-                <div className="tiles">
-                  {exhibits.map((obj) => (
                     <button
-                      key={obj._id}
-                      onClick={() =>
-                        go(room === "Vintage Wing" ? room : obj.room, obj)
-                      }
-                    >
-                      <span>
-                        <Photo item={obj} />
-                      </span>
-                      <strong>
-                        {room === "Vintage Wing" && obj.vintage + " · "}
-                        {room === "Grand Hall" && "Today’s spotlight · "}
-                        {obj.title}{" "}
-                        {seen.has(obj._id) || previous.stories.has(obj._id)
-                          ? "✓"
-                          : previous.last > 0 &&
-                              (obj.createdAt ?? 0) > previous.last
-                            ? "· New"
-                            : ""}
-                      </strong>
-                    </button>
-                  ))}
-                </div>
-                {loadMore && (
-                  <button disabled={loading} onClick={loadMore}>
-                    Load earlier exhibits
-                  </button>
-                )}
-                <button
-                  className="pill dark"
-                  onClick={() => {
-                    close();
-                    requestAnimationFrame(() =>
-                      ctrl.walkTo(
-                        stops.find((s) => s.kind === "desk")!,
-                        stops,
-                      ),
-                    );
-                  }}
-                >
-                  Walk to curator’s desk
-                </button>
-              </>
-            )}
-            {withdrawn && (
-              <h2 id="panel-title">This exhibit has left the museum.</h2>
-            )}
-            {!withdrawn && panel === "arrival" && (
-              <Arrival item={story} view={close} inRoom />
-            )}
-            {!withdrawn && panel === "story" && (
-              <>
-                {step >= 0 && (
-                  <div className="route-bar">
-                    <span>Guided tour · {step + 1} of 3</span>
-                    <button onClick={advanceTour}>
-                      {step < 2 ? "Next exhibit" : "Finish in Grand Hall"}{" "}
-                      <ArrowRight />
-                    </button>
-                  </div>
-                )}
-                <Story
-                  reply={() => {
-                    respond(story);
-                    setStep(-1);
-                    show("add");
-                  }}
-                  removed={close}
-                  item={story}
-                  offline={offline}
-                  guided={step >= 0}
-                />
-                <div className="story-tools">
-                  {step < 0 && exhibits.length > 1 && (
-                    <button
+                      className="text-btn"
                       onClick={() => {
-                        const next =
-                          exhibits[
-                            (exhibits.findIndex((x) => x._id === story._id) +
-                              1) %
-                              exhibits.length
-                          ];
-                        go(room === "Vintage Wing" ? room : next.room, next);
-                        openOnArrival.current = true;
+                        page(offset);
+                        setStep(-1);
+                        show(undefined);
                       }}
                     >
-                      Next exhibit
+                      End tour
                     </button>
-                  )}
-                  <button onClick={() => show("inspect")}>
-                    Inspect object
-                  </button>
-                  <button onClick={guide}>Explore this room</button>
-                </div>
-              </>
-            )}
-            {!withdrawn && panel === "inspect" && (
-              <>
-                <h2 id="panel-title">{story.title}</h2>
-                <Photo item={story} />
-                <button className="text-btn" onClick={() => show("story")}>
-                  {story.audioUrl
-                    ? "Listen to the story"
-                    : story.story
-                      ? "Read the story"
-                      : "View details"}
-                </button>
-              </>
-            )}
-            {panel === "add" &&
-              (offline ? (
-                <>
-                  <h2 id="panel-title">Curator’s desk</h2>
-                  <p>
-                    This visit is offline. Contributions require a connected
-                    museum.
-                  </p>
-                </>
-              ) : (
-                <Contribution
-                  parent={parent}
-                  pending={pending}
-                  setPending={setPending}
-                  done={(id) => {
-                    show(undefined);
-                    setArrival(id);
-                  }}
-                />
-              ))}
-          </div>
-        </dialog>
+                  </>
+                )}
+                {panel === "guide" && (
+                  <>
+                    <span className="kicker">You are here · {room}</span>
+                    <h2 id="panel-title">Where to next?</h2>
+                    <p>
+                      Walk through the arches or pick a room. Tap an object to
+                      approach it. At the desk, add a memory of your own.
+                    </p>
+                    <div className="map-directory">
+                      <div>
+                        <FloorPlan
+                          interactive
+                          ctrl={ctrl}
+                          stops={stops}
+                          peers={peers}
+                        />
+                      </div>
+                      <div>
+                        {stops.map((stop, i) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              close();
+                              setStep(-1);
+                              requestAnimationFrame(() =>
+                                ctrl.walkTo(stop, stops),
+                              );
+                            }}
+                          >
+                            <b>{i + 1}</b>
+                            {label(stop)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <small>
+                      Gold arrow · You{" "}
+                      {shared && " / Teal dots · Visitors in this section"}
+                    </small>
+                    <div className="walk-across">
+                      <select
+                        aria-label="Walking destination"
+                        value={choice === room ? "" : choice}
+                        onChange={(e) => pick(e.target.value as Space)}
+                      >
+                        <option value="" disabled>
+                          Choose a room
+                        </option>
+                        {(["Grand Hall", ...galleries] as Space[])
+                          .filter((r) => r !== room)
+                          .map((r) => (
+                            <option key={r}>{r}</option>
+                          ))}
+                      </select>
+                      <button
+                        className="pill dark"
+                        disabled={choice === room}
+                        onClick={() => {
+                          if (
+                            matchMedia("(prefers-reduced-motion: reduce)")
+                              .matches
+                          ) {
+                            go(choice);
+                            return;
+                          }
+                          setStep(-1);
+                          travel(choice);
+                          close();
+                        }}
+                      >
+                        Walk there
+                      </button>
+                    </div>
+                    <p className="journey-count">
+                      This visit · {visited.size} of {galleries.length + 1}{" "}
+                      spaces explored · {seen.size}{" "}
+                      {seen.size === 1 ? "story" : "stories"} opened
+                    </p>
+                    {previous.last > 0 && (
+                      <small>
+                        Earlier visits · {previous.rooms.size} spaces ·{" "}
+                        {previous.stories.size} stories
+                      </small>
+                    )}
+                    <div className="filters">
+                      <button
+                        aria-pressed={room === "Grand Hall"}
+                        onClick={() => go("Grand Hall")}
+                      >
+                        Grand Hall{" "}
+                        {visited.has("Grand Hall") ||
+                        previous.rooms.has("Grand Hall")
+                          ? "✓"
+                          : ""}
+                      </button>
+                      {galleries.map((r, i) => (
+                        <button
+                          key={r}
+                          aria-pressed={r === room}
+                          onClick={() => go(r)}
+                        >
+                          {number(i + 1)} · {r}{" "}
+                          {visited.has(r) || previous.rooms.has(r) ? "✓" : ""}
+                        </button>
+                      ))}
+                    </div>
+                    {room === "Vintage Wing" && (
+                      <Decades items={exhibits} jump={(obj) => go(room, obj)} />
+                    )}
+                    {exhibits.length > 3 && (
+                      <nav
+                        aria-label="Exhibit sections"
+                        className="section-nav"
+                      >
+                        <button
+                          disabled={!offset}
+                          onClick={() => go(room, exhibits[offset - 3])}
+                          aria-label="Previous section"
+                        >
+                          <ArrowLeft />
+                        </button>
+                        <span>
+                          Section {offset / 3 + 1} of{" "}
+                          {Math.ceil(exhibits.length / 3)}
+                          {loadMore ? "+" : ""}
+                        </span>
+                        <button
+                          disabled={offset + 3 >= exhibits.length}
+                          onClick={() => go(room, exhibits[offset + 3])}
+                          aria-label="Next section"
+                        >
+                          <ArrowRight />
+                        </button>
+                      </nav>
+                    )}
+                    <div className="tiles">
+                      {exhibits.map((obj, i) => (
+                        <button
+                          key={obj._id}
+                          onClick={() =>
+                            go(room === "Vintage Wing" ? room : obj.room, obj)
+                          }
+                        >
+                          <span>
+                            <Photo item={obj} />
+                          </span>
+                          <strong>
+                            {exhibits.length > 3 &&
+                              "§" + (Math.floor(i / 3) + 1) + " · "}
+                            {room === "Vintage Wing" && obj.vintage + " · "}
+                            {room === "Grand Hall" && "Today’s spotlight · "}
+                            {obj.title}{" "}
+                            {seen.has(obj._id) || previous.stories.has(obj._id)
+                              ? "✓"
+                              : previous.last > 0 &&
+                                  (obj.createdAt ?? 0) > previous.last
+                                ? "· New"
+                                : ""}
+                          </strong>
+                        </button>
+                      ))}
+                    </div>
+                    {loadMore && (
+                      <button disabled={loading} onClick={loadMore}>
+                        Load earlier exhibits
+                      </button>
+                    )}
+                    <button
+                      className="pill dark"
+                      onClick={() => {
+                        close();
+                        requestAnimationFrame(() =>
+                          ctrl.walkTo(
+                            stops.find((s) => s.kind === "desk")!,
+                            stops,
+                          ),
+                        );
+                      }}
+                    >
+                      Walk to curator’s desk
+                    </button>
+                  </>
+                )}
+                {withdrawn && (
+                  <h2 id="panel-title">This exhibit has left the museum.</h2>
+                )}
+                {!withdrawn && panel === "arrival" && (
+                  <Arrival item={story} view={close} inRoom />
+                )}
+                {!withdrawn && panel === "story" && (
+                  <>
+                    {step >= 0 && (
+                      <div className="route-bar">
+                        <span>Guided tour · {step + 1} of 3</span>
+                        <button onClick={advanceTour}>
+                          {step < 2 ? "Next exhibit" : "Finish in Grand Hall"}{" "}
+                          <ArrowRight />
+                        </button>
+                      </div>
+                    )}
+                    <Story
+                      reply={() => {
+                        respond(story);
+                        setStep(-1);
+                        show("add");
+                      }}
+                      removed={close}
+                      item={story}
+                      offline={offline}
+                      guided={step >= 0}
+                    />
+                    <div className="story-tools">
+                      {step < 0 && exhibits.length > 1 && (
+                        <button
+                          onClick={() => {
+                            const next =
+                              exhibits[
+                                (exhibits.findIndex(
+                                  (x) => x._id === story._id,
+                                ) +
+                                  1) %
+                                  exhibits.length
+                              ];
+                            go(
+                              room === "Vintage Wing" ? room : next.room,
+                              next,
+                            );
+                            openOnArrival.current = true;
+                          }}
+                        >
+                          Next exhibit
+                        </button>
+                      )}
+                      <button onClick={() => show("inspect")}>
+                        Inspect object
+                      </button>
+                      <button onClick={guide}>Explore this room</button>
+                    </div>
+                  </>
+                )}
+                {!withdrawn && panel === "inspect" && (
+                  <>
+                    <h2 id="panel-title">{story.title}</h2>
+                    <Photo item={story} />
+                    <button className="text-btn" onClick={() => show("story")}>
+                      {story.audioUrl
+                        ? "Listen to the story"
+                        : story.story
+                          ? "Read the story"
+                          : "View details"}
+                    </button>
+                  </>
+                )}
+                {panel === "add" &&
+                  (offline ? (
+                    <>
+                      <h2 id="panel-title">Curator’s desk</h2>
+                      <p>
+                        This visit is offline. Contributions require a connected
+                        museum.
+                      </p>
+                    </>
+                  ) : (
+                    <Contribution
+                      parent={parent}
+                      pending={pending}
+                      setPending={setPending}
+                      done={(id) => {
+                        show(undefined);
+                        setArrival(id);
+                      }}
+                    />
+                  ))}
+              </div>
+            </dialog>
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }
 function Joystick({ ctrl }: { ctrl: Controls }) {

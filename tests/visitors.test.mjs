@@ -88,3 +88,45 @@ test(
     assert.deepEqual((await read(a)).counts, before);
   },
 );
+
+test(
+  "a hidden visitor stays in the room across sections until return or expiry",
+  { skip: process.env.TEST_LOCAL_CONVEX !== "1", timeout: 110000 },
+  async () => {
+    const client = new ConvexHttpClient("http://127.0.0.1:3210", {
+      logger: false,
+    });
+    const a = {
+      room: "Connections",
+      token: crypto.randomUUID().replaceAll("-", ""),
+      section: 0,
+      heart: false,
+      look: { name: "", skin: 1, coat: 2, hair: 0, extra: 1 },
+      pose: { x: 0, z: 1, yaw: 0 },
+    };
+    const b = { ...a, token: crypto.randomUUID().replaceAll("-", "") };
+    const { overview, move, leave } = api.visitors;
+    const read = () => client.query(overview, { room: a.room, section: 0 });
+    const initial = Number((await read()).count);
+    try {
+      const id = await client.mutation(move, a);
+      await client.mutation(move, { ...a, away: true });
+      await client.mutation(move, b);
+      assert.equal(
+        (await read()).nearby.some((p) => p._id === id),
+        true,
+      );
+      await client.mutation(move, { ...b, section: 3 });
+      assert.equal((await read()).count, String(initial + 2));
+      await wait(28000);
+      const here = await read();
+      assert.equal(here.count, String(initial + 1));
+      assert.ok(here.nearby.some((p) => p._id === id));
+      // No updates from a suspended tab.
+      await wait(66000);
+      assert.ok(!(await read()).nearby.some((p) => p._id === id));
+    } finally {
+      for (const { token } of [a, b]) await client.mutation(leave, { token });
+    }
+  },
+);

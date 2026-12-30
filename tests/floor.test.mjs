@@ -95,3 +95,9 @@ test("auto-walk reaches every other space through one or two arches", async () =
       assert.equal(room, goal);
     }
 });
+
+test("empty final sections fall back to the last occupied plinths after removal", () => {
+  assert.equal(displayOffset(exhibits, 3), 0);
+  assert.equal(displayOffset([], 3, "gone"), 0);
+  assert.equal(displayOffset([...exhibits, ...exhibits], 6, "gone"), 3);
+});

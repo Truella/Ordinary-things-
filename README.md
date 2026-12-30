@@ -2,9 +2,9 @@
 
 [Visit the development museum](https://fantastic-grasshopper-159.eu-west-1.convex.site/) · [Redesign roadmap and demo plan](docs/redesign.md)
 
-![Illustrated entrance to the Museum of Ordinary Things](docs/gallery/entrance.webp)
+![A film camera and travel photographs at the museum entrance](docs/gallery/entrance-photo.png)
 
-[Mobile entrance](docs/gallery/entry-mobile.webp) · [Browse the collection](docs/gallery/desktop.webp)
+[Mobile entrance](docs/gallery/entry-photo-mobile.png) · [Browse the collection](docs/gallery/desktop.webp)
 
 A walkable museum where visitors share photographs, voice recordings and written memories. Built with Three.js, React, Vite, TypeScript, Tailwind and Convex.
 See the [PRD](docs/museum-prd.md) and [build plan](docs/museum-build-plan.md).
@@ -87,10 +87,13 @@ during narration and playback, and when the tab is hidden.
 
 Visits start in solo mode. **Walk with other visitors** shares your optional
 name, appearance, location within the museum and heart gestures. Each tab
-has its own random session. The app reads up to 16 recent visitors per room
-and shows others in your section. Names are public and unverified. There is
-no chat. Convex removes the presence record on exit or after 25 seconds
-without updates. Heart gestures are temporary.
+has its own random session. The room count includes all sections and displays
+100+ above 100 sessions. The map and 3D view use the 16 most recently updated
+sessions in your section, excluding your own avatar from the other visitors.
+Names are public and unverified. There is no chat. Editing an avatar keeps
+the session open. Leaving explicitly clears it. Convex expires a silent visit
+after 25 seconds or after 90 seconds when the browser reports a hidden tab.
+Returning to the tab sends an immediate update. Heart gestures are temporary.
 
 Run `TEST_LOCAL_CONVEX=1 node --test tests/*.test.mjs` with the current
 functions running locally on port 3210 for the presence integration test.
@@ -113,9 +116,19 @@ not unique people.
 
 ## How the collection works
 
-The museum displays one object at a time. Open Rooms to follow a theme, or
+The walk shows up to three objects per section and one spotlight in the Hall.
+Open the room guide and use the section arrows to see more. There is no
+fixed per-room storage cap. To slow spam, Convex limits publishing to six
+exhibits per browser key and 60 across the museum per minute. Upload requests
+have separate limits of 12 and 120 respectively.
+
+The 2D gallery displays one object at a time. Open Rooms to follow a theme, or
 All objects to browse the index. The eight fictional exhibits in
-`src/collection.ts` use five generated illustrations and three original SVGs and need no database seed.
+`src/collection.ts` use four generated illustrations, three original SVGs and a photograph.
+The entrance and *The last frame* use [this photograph of a film camera and
+travel prints](https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1920&q=85)
+under the [Unsplash License](https://unsplash.com/license). It illustrates
+a fictional story. No database seed is required.
 Older seeded demo records remain in storage and are excluded from the live
 feed. Contributor photographs appear intact in a frame on the plinth.
 

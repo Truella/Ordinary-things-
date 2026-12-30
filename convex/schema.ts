@@ -26,11 +26,13 @@ export default defineSchema({
   visitors: defineTable({
     ...visitorFields,
     token: v.string(),
+    away: v.optional(v.boolean()),
     updated: v.number(),
     heartAt: v.optional(v.number()),
   })
     .index("by_token", ["token"])
-    .index("by_room", ["room", "updated"]),
+    .index("by_room", ["room", "updated"])
+    .index("by_section", ["room", "section", "updated"]),
   recollections: defineTable({
     exhibit: v.string(),
     token: v.string(),

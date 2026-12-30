@@ -48,6 +48,11 @@ export function displayOffset(
   fallback: number,
   focus?: string,
 ) {
+  // A removal may leave the last section empty.
+  fallback = Math.min(
+    Math.max(0, fallback),
+    Math.floor(Math.max(0, items.length - 1) / 3) * 3,
+  );
   if (!focus) return fallback;
   const index = items.findIndex((item) => item._id === focus);
   return index < 0 ? fallback : Math.floor(index / 3) * 3;

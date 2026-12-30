@@ -85,9 +85,11 @@ export const samples: Exhibit[] = originals.map((item) => ({
   ...item,
   isDemo: true,
   imageUrl:
-    "/art/" +
-    item._id +
-    (["tin", "lunchbox", "lantern"].includes(item._id) ? ".svg" : ".webp"),
+    item._id === "camera"
+      ? "/art/last-frame.jpg"
+      : "/art/" +
+        item._id +
+        (["tin", "lunchbox", "lantern"].includes(item._id) ? ".svg" : ".webp"),
 }));
 export const number = (value: number) => String(value).padStart(2, "0");
 

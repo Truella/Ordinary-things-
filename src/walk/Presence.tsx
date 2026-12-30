@@ -11,12 +11,14 @@ export default function Presence({
   look,
   ctrl,
   update,
+  count,
   heart,
 }: {
   room: Space;
   section: number;
   look: Look;
   ctrl: Controls;
+  count: (value: string) => void;
   update: (peers: Peer[]) => void;
   heart: boolean;
 }) {
@@ -27,7 +29,7 @@ export default function Presence({
   );
   const send = useMutation(api.visitors.move);
   const leave = useMutation(api.visitors.leave);
-  const people = useQuery(api.visitors.list, { room });
+  const people = useQuery(api.visitors.overview, { room, section });
   const [id, setId] = useState("");
   const [failed, setFailed] = useState(false);
   const reaction = useRef(false);
@@ -35,26 +37,43 @@ export default function Presence({
     if (heart) reaction.current = true;
   }, [heart]);
   useEffect(() => {
-    update(
-      id && people
-        ? people.filter((p) => p._id !== id && (p.section ?? 0) === section)
-        : [],
-    );
-  }, [people, id, update, section]);
+    update(id && people ? people.nearby.filter((p) => p._id !== id) : []);
+    count(id && people && people.count !== "0" ? people.count : "…");
+  }, [people, id, update, count]);
+  useEffect(
+    () => () => {
+      void leave({ token }).catch(() => {});
+    },
+    [leave, token],
+  );
   useEffect(() => {
     let last = "",
       sent = 0,
       busy = false,
       closed = false;
-    function tick() {
-      if (busy || document.hidden) return;
+    function tick(force = false) {
+      if (!force && (busy || document.hidden)) return;
       const pose = { ...ctrl.pose };
       const key = JSON.stringify(pose);
-      if (!reaction.current && key === last && Date.now() - sent < 7000) return;
+      if (
+        !force &&
+        !reaction.current &&
+        key === last &&
+        Date.now() - sent < 7000
+      )
+        return;
       busy = true;
       const pulse = reaction.current;
       reaction.current = false;
-      send({ room, section, token, pose, look, heart: pulse })
+      send({
+        away: document.hidden,
+        room,
+        section,
+        token,
+        pose,
+        look,
+        heart: pulse,
+      })
         .then((result) => {
           if (closed) return;
           setId(result);
@@ -69,14 +88,20 @@ export default function Presence({
           busy = false;
         });
     }
-    const timer = window.setInterval(tick, 320);
-    tick();
+    const refresh = () => tick(true);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("pageshow", refresh);
+    const timer = window.setInterval(() => tick(), 320);
+    refresh();
     return () => {
       closed = true;
       clearInterval(timer);
-      void leave({ token }).catch(() => {});
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
-  }, [ctrl, room, section, token, look, send, leave]);
+  }, [ctrl, room, section, token, look, send]);
   return failed ? (
     <div role="status" className="walk-warning">
       Reconnecting to visitors…
