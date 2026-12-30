@@ -1,3 +1,4 @@
+import { Guestbook } from "./Guestbook";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Link2, ArrowRight } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
@@ -21,6 +22,17 @@ export function Photo({ item }: { item: Exhibit }) {
 }
 export function Share({ item }: { item: Exhibit }) {
   const [status, setStatus] = useState("");
+  const [card, setCard] = useState<"ready" | "busy" | "failed">("ready");
+  async function save() {
+    setCard("busy");
+    try {
+      const { downloadCard } = await import("./card");
+      await downloadCard(item, link.href);
+      setCard("ready");
+    } catch {
+      setCard("failed");
+    }
+  }
   const link = new URL(location.href);
   link.hash = "exhibit/" + item._id;
   async function copy() {
@@ -38,6 +50,17 @@ export function Share({ item }: { item: Exhibit }) {
         <span role="status">
           {status === "Link copied" ? status : "Copy exhibit link"}
         </span>
+      </button>
+      <button
+        className="text-btn"
+        disabled={card === "busy"}
+        onClick={() => void save()}
+      >
+        {card === "busy"
+          ? "Preparing card…"
+          : card === "failed"
+            ? "Retry card download"
+            : "Download museum card"}
       </button>
       {status === "manual" && (
         <input
@@ -104,10 +127,14 @@ export function Story({
   item,
   offline,
   guided,
+  reply,
+  removed,
 }: {
   item: Exhibit;
   offline: boolean;
   guided?: boolean;
+  reply: () => void;
+  removed: () => void;
 }) {
   return (
     <div className="story-layout">
@@ -149,6 +176,14 @@ export function Story({
         </div>
         {item.vintage && !offline && <Recollections exhibit={item._id} />}
         <Share item={item} />
+        {!offline && (
+          <Guestbook
+            key={item._id}
+            item={item}
+            reply={reply}
+            removed={removed}
+          />
+        )}
       </article>
     </div>
   );

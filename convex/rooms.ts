@@ -17,6 +17,9 @@ const themes = [
 ].map((words) => new Set(words.split(" ")));
 
 export function suggestRoom(title: string, story: string): Room {
+  return recommendation(title, story).room;
+}
+export function recommendation(title: string, story: string) {
   const words = (text: string) => new Set(text.toLowerCase().match(/[a-z]+/g));
   const titleWords = words(title);
   const storyWords = words(story);
@@ -26,7 +29,11 @@ export function suggestRoom(title: string, story: string): Room {
     for (const word of storyWords) if (theme.has(word)) score += 2;
     return score;
   });
-  return rooms[scores.indexOf(Math.max(...scores))];
+  const index = scores.indexOf(Math.max(...scores));
+  const match = [...storyWords, ...titleWords].find((word) =>
+    themes[index].has(word),
+  );
+  return { room: rooms[index], match };
 }
 
 export const galleries = [...rooms, "Vintage Wing"] as const;

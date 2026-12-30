@@ -19,13 +19,26 @@ import { route, inRoom, number, type Exhibit } from "../collection";
 import { Avatar } from "./Avatar";
 import { Controls } from "./controls";
 import { Scene, type Peer } from "./Scene";
-import { layout, type Stop } from "./navigation";
+import { Arrival } from "../Pedestal";
+import {
+  displayOffset,
+  approach as destination,
+  layout,
+  type Stop,
+} from "./navigation";
 import Presence from "./Presence";
 import "./walk.css";
 
 import { LightTour, type VisitProps } from "../Visit";
 type Panel =
-  "story" | "add" | "guide" | "look" | "inspect" | "welcome" | "pause";
+  | "story"
+  | "add"
+  | "guide"
+  | "look"
+  | "inspect"
+  | "welcome"
+  | "pause"
+  | "arrival";
 const defaults: Look = { coat: 0, skin: 1, hair: 0, extra: 1, name: "" };
 function Dressing({
   initial,
@@ -165,9 +178,11 @@ export default function Tour(props: VisitProps) {
   const [seen, markSeen] = useState(() => new Set<string>());
   const [target, choose] = useState(mode === "hall" ? "" : start._id);
   const [near, approach] = useState<Stop>();
+  const [parent, respond] = useState<Exhibit>();
   const [story, setStory] = useState(start);
   const [pending, setPending] = useState(false);
   const openOnArrival = useRef(false);
+  const [reveal, spotlight] = useState("");
   const [arrival, setArrival] = useState("");
   const [heart, react] = useState(false);
   const [peers, update] = useState<Peer[]>([]);
@@ -184,9 +199,7 @@ export default function Tour(props: VisitProps) {
   const [intro, hint] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const exhibits = useMemo(() => inRoom(items, room), [items, room]);
-  const guidedIndex =
-    step < 0 ? -1 : exhibits.findIndex((item) => item._id === route[step]._id);
-  const offset = guidedIndex < 0 ? section : Math.floor(guidedIndex / 3) * 3;
+  const offset = displayOffset(exhibits, section, reveal || route[step]?._id);
   const stops = useMemo(() => {
     const group = exhibits.slice(offset, offset + 3);
     return layout(room, group);
@@ -198,6 +211,7 @@ export default function Tour(props: VisitProps) {
     return () => clearTimeout(timer);
   }, [notice, intro]);
   function go(next: Space, item?: Exhibit, tourStep = -1) {
+    spotlight("");
     setStep(tourStep);
     ctrl.reset();
     approach(undefined);
@@ -214,12 +228,13 @@ export default function Tour(props: VisitProps) {
     if (stop.kind === "door") go(stop.room);
     else if (stop.kind === "desk") {
       setStep(-1);
+      respond(undefined);
       show("add");
     } else {
       if (route[step]?._id !== stop.item._id) setStep(-1);
       markSeen((prev) => new Set(prev).add(stop.item._id));
       setStory(stop.item);
-      show("story");
+      show(stop.item._id === reveal ? "arrival" : "story");
     }
   }
   function advanceTour() {
@@ -232,6 +247,10 @@ export default function Tour(props: VisitProps) {
       choose(route[step]._id);
     }
 
+    if (panel === "arrival") {
+      page(offset);
+      spotlight("");
+    }
     if (!pending) show(undefined);
   }
   useEffect(() => {
@@ -256,6 +275,7 @@ export default function Tour(props: VisitProps) {
           .filter((item) => item.room === obj.room)
           .findIndex((item) => item._id === arrival);
         page(Math.floor(idx / 3) * 3);
+        spotlight(arrival);
         choose(arrival);
         setArrival("");
       });
@@ -263,17 +283,26 @@ export default function Tour(props: VisitProps) {
     }
   }, [arrival, items, ctrl]);
   useEffect(() => {
-    if (!target || notice) return;
-    const spot = stops.find((s) => s.kind === "art" && s.item._id === target);
+    const focus = target || (!panel && reveal);
+    if (!focus || notice) return;
+    const spot = stops.find((s) => s.kind === "art" && s.item._id === focus);
     if (spot) {
-      ctrl.walkTo(spot, stops, step >= 0 || openOnArrival.current);
+      const jump =
+        focus === reveal &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (jump) Object.assign(ctrl.pose, destination(spot));
+      ctrl.walkTo(
+        spot,
+        stops,
+        step >= 0 || openOnArrival.current || focus === reveal,
+      );
       const t = requestAnimationFrame(() => {
         openOnArrival.current = false;
         choose("");
       });
       return () => cancelAnimationFrame(t);
     }
-  }, [ctrl, stops, target, notice, step]);
+  }, [ctrl, stops, target, notice, step, reveal, panel]);
   useEffect(() => {
     if (!heart) return;
     const t = setTimeout(() => react(false), 2300);
@@ -315,6 +344,9 @@ export default function Tour(props: VisitProps) {
       window.removeEventListener("blur", reset);
     };
   });
+  const withdrawn =
+    (panel === "inspect" || panel === "arrival" || panel === "story") &&
+    !items.some((it) => it._id === story._id);
   if (failed) return <LightTour {...props} />;
   if (notice)
     return (
@@ -347,6 +379,7 @@ export default function Tour(props: VisitProps) {
           <fog attach="fog" args={["#27302e", 10, 25]} />
           <Scene
             key={room + offset}
+            reveal={reveal}
             room={room}
             stops={stops}
             ctrl={ctrl}
@@ -561,7 +594,13 @@ export default function Tour(props: VisitProps) {
                 </button>
               </>
             )}
-            {panel === "story" && (
+            {withdrawn && (
+              <h2 id="panel-title">This exhibit has left the museum.</h2>
+            )}
+            {!withdrawn && panel === "arrival" && (
+              <Arrival item={story} view={close} inRoom />
+            )}
+            {!withdrawn && panel === "story" && (
               <>
                 {step >= 0 && (
                   <div className="route-bar">
@@ -572,7 +611,17 @@ export default function Tour(props: VisitProps) {
                     </button>
                   </div>
                 )}
-                <Story item={story} offline={offline} guided={step >= 0} />
+                <Story
+                  reply={() => {
+                    respond(story);
+                    setStep(-1);
+                    show("add");
+                  }}
+                  removed={close}
+                  item={story}
+                  offline={offline}
+                  guided={step >= 0}
+                />
                 <div className="story-tools">
                   {step < 0 && exhibits.length > 1 && (
                     <button
@@ -599,7 +648,7 @@ export default function Tour(props: VisitProps) {
                 </div>
               </>
             )}
-            {panel === "inspect" && (
+            {!withdrawn && panel === "inspect" && (
               <>
                 <h2 id="panel-title">{story.title}</h2>
                 <Photo item={story} />
@@ -623,6 +672,7 @@ export default function Tour(props: VisitProps) {
                 </>
               ) : (
                 <Contribution
+                  parent={parent}
                   pending={pending}
                   setPending={setPending}
                   done={(id) => {

@@ -41,3 +41,14 @@ export const approach = (s: Stop) => ({
   x: s.x,
   z: s.z + (s.kind === "door" ? 0.15 : 1.43),
 });
+
+// A publication can shift an in-progress tour across a three-plinth boundary.
+export function displayOffset(
+  items: Exhibit[],
+  fallback: number,
+  focus?: string,
+) {
+  if (!focus) return fallback;
+  const index = items.findIndex((item) => item._id === focus);
+  return index < 0 ? fallback : Math.floor(index / 3) * 3;
+}

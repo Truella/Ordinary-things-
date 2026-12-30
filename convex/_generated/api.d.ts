@@ -9,8 +9,12 @@
  */
 
 import type * as appearance from "../appearance.js";
+import type * as assembly from "../assembly.js";
+import type * as community from "../community.js";
 import type * as myFunctions from "../myFunctions.js";
 import type * as rooms from "../rooms.js";
+import type * as transcription from "../transcription.js";
+import type * as uploads from "../uploads.js";
 import type * as validation from "../validation.js";
 import type * as visitors from "../visitors.js";
 
@@ -22,8 +26,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   appearance: typeof appearance;
+  assembly: typeof assembly;
+  community: typeof community;
   myFunctions: typeof myFunctions;
   rooms: typeof rooms;
+  transcription: typeof transcription;
+  uploads: typeof uploads;
   validation: typeof validation;
   visitors: typeof visitors;
 }>;

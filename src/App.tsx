@@ -18,8 +18,9 @@ import { galleries, type Gallery } from "../convex/rooms";
 import { inRoom, samples, number, type Exhibit } from "./collection";
 import Entrance, { type VisitMode } from "./Entrance";
 import { Contribution } from "./Contribution";
-import { Photo, Decades, Story, Rooms, About, Share } from "./Exhibits";
+import { Photo, Decades, Story, Rooms, About } from "./Exhibits";
 
+import { Arrival } from "./Pedestal";
 import Visit from "./Visit";
 type Panel =
   | "rooms"
@@ -47,6 +48,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const [room, filter] = useState<Gallery>();
   const [indexRoom, setIndexRoom] = useState<Gallery>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
+  const [parent, respond] = useState<Exhibit>();
   const [panel, open] = useState<Panel>();
   const [pending, setPending] = useState(false);
   const [direction, setDirection] = useState(1);
@@ -64,6 +66,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const start = Math.max(0, Math.min(index - 2, visible.length - 5));
   const excerpt = item.story.split("\n")[0];
   function show(which: Panel) {
+    if (which === "story") select(item._id);
     if (!panel) trigger.current = document.activeElement as HTMLElement;
     if (which === "collection") setIndexRoom(room);
     open(which);
@@ -71,6 +74,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   function dismiss() {
     if (pending) return;
     dialog.current?.close();
+    respond(undefined);
     open(undefined);
     const target = trigger.current;
     requestAnimationFrame(() => {
@@ -131,7 +135,8 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   if (walking)
     return (
       <Visit
-        contribute={() => {
+        contribute={(source) => {
+          respond(source);
           walk(undefined);
           show("add");
         }}
@@ -402,7 +407,20 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 </button>
               </>
             )}
-            {panel === "story" && <Story item={item} offline={!!offline} />}
+            {panel === "story" && id !== item._id && (
+              <h2 id="panel-title">This exhibit has left the museum.</h2>
+            )}
+            {panel === "story" && id === item._id && (
+              <Story
+                item={item}
+                offline={!!offline}
+                reply={() => {
+                  respond(item);
+                  show("add");
+                }}
+                removed={dismiss}
+              />
+            )}
             {panel === "add" &&
               (offline ? (
                 <>
@@ -414,9 +432,11 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 </>
               ) : (
                 <Contribution
+                  parent={parent}
                   pending={pending}
                   setPending={setPending}
                   done={(newId) => {
+                    respond(undefined);
                     filter(undefined);
                     select(newId);
                     open("arrival");
@@ -431,26 +451,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
               ))}
             {panel === "arrival" &&
               (item._id === id ? (
-                <>
-                  <img
-                    className="receipt"
-                    alt=""
-                    src={item.imageUrl ?? undefined}
-                  />
-                  <span className="kicker">Exhibit added</span>
-                  <h2 id="panel-title">
-                    Your object is now part of the museum.
-                  </h2>
-                  <p>
-                    Find it in <strong>{item.room}</strong>
-                    {item.vintage && " and the Vintage Wing"} or share its
-                    exhibit link.
-                  </p>
-                  <Share item={item} />
-                  <button className="pill dark" onClick={dismiss}>
-                    View on display <ArrowRight />
-                  </button>
-                </>
+                <Arrival item={item} view={dismiss} />
               ) : (
                 <h2 id="panel-title">Preparing your exhibit…</h2>
               ))}

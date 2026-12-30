@@ -37,3 +37,35 @@ export function audioError(
   )
     return "Record a shorter voice memory (up to 5 MB).";
 }
+
+// Check the file container as well as the browser's declared MIME type.
+export function mediaError(bytes: Uint8Array, contentType: string) {
+  const meta = { size: bytes.length, contentType };
+  const error = contentType.startsWith("image/")
+    ? photoError(meta)
+    : audioError(meta);
+  if (error) return error;
+  const ascii = (start: number, text: string) =>
+    Array.from(text).every((ch, i) => bytes[start + i] === ch.charCodeAt(0));
+  const starts = (...values: number[]) =>
+    values.every((n, i) => bytes[i] === n);
+  const valid =
+    bytes.length >= 32 &&
+    (contentType === "image/jpeg"
+      ? starts(255, 216, 255) &&
+        bytes[bytes.length - 2] === 255 &&
+        bytes[bytes.length - 1] === 217
+      : contentType === "image/png"
+        ? starts(137, 80, 78, 71, 13, 10, 26, 10) &&
+          ascii(12, "IHDR") &&
+          ascii(bytes.length - 8, "IEND")
+        : contentType === "image/webp"
+          ? ascii(0, "RIFF") && ascii(8, "WEBPVP8")
+          : contentType === "audio/mp4"
+            ? ascii(4, "ftyp")
+            : contentType === "audio/ogg"
+              ? ascii(0, "OggS")
+              : starts(26, 69, 223, 163) &&
+                new TextDecoder().decode(bytes.slice(0, 64)).includes("webm"));
+  if (!valid) return "The file contents do not match the selected format.";
+}

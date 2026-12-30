@@ -1,5 +1,9 @@
+import { Transcript } from "./Transcript";
 import { useState, useRef, type FormEvent } from "react";
-import { useMutation } from "convex/react";
+import { browserKey } from "./ownership";
+import type { Exhibit } from "./collection";
+import { ConvexError } from "convex/values";
+import { useAction, useMutation } from "convex/react";
 import {
   Camera,
   ImagePlus,
@@ -12,18 +16,22 @@ import { api } from "../convex/_generated/api";
 import { preparePhoto, usePreview, useVoice } from "./capture";
 import type { Id } from "../convex/_generated/dataModel";
 import { textError, types } from "../convex/validation";
-import { rooms, suggestRoom, type Room } from "../convex/rooms";
+import { Pedestal } from "./Pedestal";
+import { rooms, recommendation, type Room } from "../convex/rooms";
 
 export function Contribution({
+  parent,
   done,
   pending,
   setPending,
 }: {
+  parent?: Exhibit;
   done: (id: string) => void;
   pending: boolean;
   setPending: (b: boolean) => void;
 }) {
-  const upload = useMutation(api.myFunctions.generateUploadUrl);
+  const upload = useAction(api.uploads.upload);
+  const [linked, link] = useState(!!parent);
   const create = useMutation(api.myFunctions.createExhibit);
   const [error, setError] = useState("");
   const [photo, preview, setPhoto] = usePreview();
@@ -36,7 +44,28 @@ export function Contribution({
   const [choice, choose] = useState<Room>();
   const [title, setTitle] = useState("");
   const [story, setStory] = useState("");
-  const suggested = suggestRoom(title, story);
+  const { room: suggested, match } = recommendation(title, story);
+  const [step, change] = useState(1);
+  const [prompt, cycle] = useState(0);
+  const prompts = [
+    "Who gave it to you?",
+    "What would someone never know just by looking at it?",
+    "When did you last use it?",
+    "What sound or smell brings that moment back?",
+  ];
+  const [name, setName] = useState("");
+  const [place, setPlace] = useState("");
+  const [vintage, setVintage] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const saving = useRef(false);
+  function move(next: number) {
+    change(next);
+    setError("");
+    requestAnimationFrame(() => {
+      heading.current?.closest("dialog")?.scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    });
+  }
   async function selectPhoto(input: HTMLInputElement) {
     const file = input.files?.[0];
     input.value = "";
@@ -58,19 +87,11 @@ export function Contribution({
     if (!blob) return;
     const previous = uploads.current.get(blob);
     if (previous) return previous;
-    const request = upload()
-      .then(async (url) => {
-        const response = await fetch(url, {
-          method: "POST",
-          body: blob,
-          headers: { "Content-Type": blob.type },
-        });
-        if (!response.ok) throw new Error("Upload failed");
-        const { storageId } = (await response.json()) as {
-          storageId: Id<"_storage">;
-        };
-        return storageId;
-      })
+    const request = blob
+      .arrayBuffer()
+      .then((bytes) =>
+        upload({ secret: browserKey(), bytes, contentType: blob.type }),
+      )
       .catch((error) => {
         uploads.current.delete(blob);
         throw error;
@@ -80,24 +101,23 @@ export function Contribution({
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || busy) return;
-    const data = new FormData(event.currentTarget);
-    const field = (name: string) => {
-      const value = data.get(name);
-      return typeof value === "string" ? value.trim() : "";
-    };
+    if (pending || saving.current || busy) return;
+    if (!photo && !voice.audio)
+      return setError("Take a photo, choose one or record a voice memory.");
+    if (step === 1) return move(2);
     const fields = {
       title: title.trim(),
       story: story.trim(),
-      contributorName: field("name"),
-      location: field("location"),
+      contributorName: name.trim(),
+      location: place.trim(),
     };
-    if (!photo && !voice.audio)
-      return setError("Take a photo, choose one or record a voice memory.");
     const invalid = textError(fields);
     if (invalid) return setError(invalid);
+    if (step === 2) return move(3);
+    const data = new FormData(event.currentTarget);
     if (!data.has("permission"))
       return setError("Confirm permission to share.");
+    saving.current = true;
     setPending(true);
     setError("");
     try {
@@ -108,112 +128,138 @@ export function Contribution({
       done(
         await create({
           ...fields,
+          secret: browserKey(),
+          inspiredBy: linked ? parent?._id : undefined,
           imageStorageId,
           audioStorageId,
           permission: true,
           room: choice,
-          vintage: field("vintage") || undefined,
+          vintage: vintage || undefined,
         }),
       );
-    } catch {
+    } catch (cause) {
       setError(
-        "We couldn’t add your object. Check your connection, then try again.",
+        cause instanceof ConvexError
+          ? String(cause.data)
+          : "We couldn’t add your object. Check your connection, then try again.",
       );
     } finally {
+      saving.current = false;
       setPending(false);
     }
   }
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <span className="kicker">New acquisition</span>
-      <h2 id="panel-title">Add an object</h2>
-      <p>Share a photo, a voice memory or both.</p>
+      <span className="kicker">Curator’s desk · {step} of 3</span>
+      <div className="steps" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <i key={n} data-filled={n <= step} />
+        ))}
+      </div>
+      <h2 id="panel-title" ref={heading} tabIndex={-1}>
+        {["Add an object", "Tell its story", "Find its place"][step - 1]}
+      </h2>
       <fieldset disabled={pending}>
-        <div className="inputs">
-          <div className="capture">
-            {preview && (
-              <>
-                <img
-                  className="capture-preview"
-                  src={preview}
-                  alt="Object preview"
-                />
-                <button
-                  className="text-btn"
-                  type="button"
-                  onClick={() => setPhoto(undefined)}
-                >
-                  Remove photo
-                </button>
-              </>
-            )}
-            <div className="capture-pair">
-              <label className="upload">
-                <Camera /> Take photo
-                <input
-                  type="file"
-                  aria-label="Take photo"
-                  accept="image/*"
-                  capture="environment"
-                  disabled={busy}
-                  onChange={(e) => void selectPhoto(e.currentTarget)}
-                />
-              </label>
-              <label className="upload">
-                <ImagePlus /> Choose photo
-                <input
-                  type="file"
-                  name="photo"
-                  aria-label="Object photo"
-                  accept={types.join(",")}
-                  disabled={busy}
-                  onChange={(e) => void selectPhoto(e.currentTarget)}
-                />
-              </label>
-            </div>
-            {processing && <small role="status">Preparing photo…</small>}
-            {clip ? (
-              <>
-                <audio
-                  className="memory"
-                  aria-label="Preview voice memory"
-                  controls
-                  src={clip}
-                />
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={voice.remove}
-                >
-                  Remove recording
-                </button>
-              </>
-            ) : recording ? (
-              <button
-                className="record stop"
-                type="button"
-                onClick={voice.stop}
-              >
-                <Square fill="currentColor" /> Stop recording · {voice.seconds}s
-              </button>
-            ) : (
-              <button
-                className="record"
-                type="button"
-                disabled={busy}
-                onClick={() => void voice.record()}
-              >
-                <Mic />
-                {voice.requesting
-                  ? "Allow microphone access…"
-                  : "Record voice · 60s max"}
-              </button>
-            )}
-            <small>
-              Preview before sharing. Nothing uploads until you publish.
-            </small>
+        {linked && parent && (
+          <div className="reply-to">
+            Inspired by <b>{parent.title}</b>
+            <button type="button" onClick={() => link(false)}>
+              Unlink
+            </button>
           </div>
-          <div>
+        )}
+        {step === 1 && (
+          <>
+            <p>Share a photo, a voice memory or both.</p>
+            <div className="capture">
+              {preview && (
+                <>
+                  <img
+                    className="capture-preview"
+                    src={preview}
+                    alt="Object preview"
+                  />
+                  <button
+                    className="text-btn"
+                    type="button"
+                    onClick={() => setPhoto(undefined)}
+                  >
+                    Remove photo
+                  </button>
+                </>
+              )}
+              <div className="capture-pair">
+                <label className="upload">
+                  <Camera /> Take photo
+                  <input
+                    type="file"
+                    aria-label="Take photo"
+                    accept="image/*"
+                    capture="environment"
+                    disabled={busy}
+                    onChange={(e) => void selectPhoto(e.currentTarget)}
+                  />
+                </label>
+                <label className="upload">
+                  <ImagePlus /> Choose photo
+                  <input
+                    type="file"
+                    name="photo"
+                    aria-label="Object photo"
+                    accept={types.join(",")}
+                    disabled={busy}
+                    onChange={(e) => void selectPhoto(e.currentTarget)}
+                  />
+                </label>
+              </div>
+              {processing && <small role="status">Preparing photo…</small>}
+              {clip ? (
+                <>
+                  <audio
+                    className="memory"
+                    aria-label="Preview voice memory"
+                    controls
+                    src={clip}
+                  />
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={voice.remove}
+                  >
+                    Remove recording
+                  </button>
+                </>
+              ) : recording ? (
+                <button
+                  className="record stop"
+                  type="button"
+                  onClick={voice.stop}
+                >
+                  <Square fill="currentColor" /> Stop recording ·{" "}
+                  {voice.seconds}s
+                </button>
+              ) : (
+                <button
+                  className="record"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void voice.record()}
+                >
+                  <Mic />
+                  {voice.requesting
+                    ? "Allow microphone access…"
+                    : "Record voice · 60s max"}
+                </button>
+              )}
+              <small>
+                Media stays on this device until you publish or request
+                transcription.
+              </small>
+            </div>
+          </>
+        )}
+        {step === 2 && (
+          <>
             <label>
               Exhibit title
               <input
@@ -237,31 +283,67 @@ export function Contribution({
                 placeholder="Take us back to a moment you remember…"
               />
             </label>
-            <details>
-              <summary>
-                Room · {choice ?? "Auto"} &nbsp; / &nbsp; Vintage, name &
-                location
-              </summary>
-              <label>
-                Exhibition room
-                <select
-                  value={choice ?? ""}
-                  onChange={(e) =>
-                    choose(rooms.find((room) => room === e.target.value))
-                  }
-                >
-                  <option value="">Auto · {suggested}</option>
-                  {rooms.map((room) => (
-                    <option key={room}>{room}</option>
-                  ))}
-                </select>
-              </label>
-              <small>
-                We suggest a room from your title and written story.
-              </small>
+            {voice.audio && <Transcript clip={voice.audio} insert={setStory} />}
+            <div className="memory-prompt">
+              <span aria-live="polite">{prompts[prompt]}</span>
+              <button
+                type="button"
+                onClick={() => cycle((prompt + 1) % prompts.length)}
+              >
+                Another prompt
+              </button>
+            </div>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <Pedestal
+              title={title.trim()}
+              image={preview ?? "/voice.svg"}
+              room={choice ?? suggested}
+            />
+            {clip && (
+              <audio
+                aria-label="Review recording"
+                controls
+                className="memory"
+                src={clip}
+              />
+            )}
+            <label>
+              Exhibition room
+              <select
+                value={choice ?? ""}
+                onChange={(e) =>
+                  choose(rooms.find((room) => room === e.target.value))
+                }
+              >
+                <option value="">Auto · {suggested}</option>
+                {rooms.map((room) => (
+                  <option key={room}>{room}</option>
+                ))}
+              </select>
+            </label>
+            <small>
+              {choice
+                ? "You chose this room. The museum assigns the pedestal."
+                : match
+                  ? "“" +
+                    match +
+                    "” suggests " +
+                    suggested +
+                    ". You can choose another room."
+                  : "We start with Home & Rituals when no theme stands out. You can change it."}
+            </small>
+            <details open={!!(vintage || name || place) || undefined}>
+              <summary>Vintage Wing, name & location (optional)</summary>
               <label>
                 Also show in the Vintage Wing (optional)
-                <select name="vintage" defaultValue="">
+                <select
+                  name="vintage"
+                  value={vintage}
+                  onChange={(e) => setVintage(e.target.value)}
+                >
                   <option value="">Keep in my room only / date unknown</option>
                   {Array.from({ length: 7 }, (_, i) => 1950 + i * 10).map(
                     (year) => (
@@ -284,44 +366,70 @@ export function Contribution({
               <div className="pair">
                 <label>
                   Your name (optional)
-                  <input name="name" maxLength={60} placeholder="Anonymous" />
+                  <input
+                    name="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={60}
+                    placeholder="Anonymous"
+                  />
                 </label>
                 <label>
                   City or country (optional)
-                  <input name="location" maxLength={60} />
+                  <input
+                    name="location"
+                    value={place}
+                    onChange={(e) => setPlace(e.target.value)}
+                    maxLength={60}
+                  />
                 </label>
               </div>
             </details>
-          </div>
-        </div>
-        <small>Your exhibit and any details you add will be public.</small>
-        <label className="permission">
-          <input
-            key={clip ?? "no-recording"}
-            name="permission"
-            type="checkbox"
-            required
-          />{" "}
-          I have permission to share{" "}
-          {voice.audio ? "this recording and my exhibit" : "this exhibit"}{" "}
-          publicly.
-        </label>
+            <small>
+              Your exhibit and details will be public. Keep this browser’s site
+              data to remove it later.
+            </small>
+            <label className="permission">
+              <input
+                key={clip ?? "no-recording"}
+                name="permission"
+                type="checkbox"
+                required
+              />{" "}
+              I have permission to share{" "}
+              {voice.audio ? "this recording and my exhibit" : "this exhibit"}{" "}
+              publicly.
+            </label>
+          </>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <button disabled={busy} className="pill dark">
-          {pending ? (
-            <>
-              Adding your object… <LoaderCircle className="spin" />
-            </>
-          ) : (
-            <>
-              Add to the museum <ArrowRight />
-            </>
+        <div className="form-nav">
+          {step > 1 && (
+            <button type="button" onClick={() => move(step - 1)}>
+              Back
+            </button>
           )}
-        </button>
+          <button type="submit" disabled={busy} className="pill dark">
+            {pending ? (
+              <>
+                Adding your object… <LoaderCircle className="spin" />
+              </>
+            ) : (
+              <>
+                {step === 1
+                  ? "Continue"
+                  : step === 2
+                    ? "Preview exhibit"
+                    : "Publish exhibit"}{" "}
+                <ArrowRight />
+              </>
+            )}
+          </button>
+        </div>
       </fieldset>
     </form>
   );
