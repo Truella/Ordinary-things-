@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-29T19:11:08Z
+- **Last updated:** 2026-12-30T12:12:22Z
 
 ## Partner evidence
 
@@ -83,3 +83,12 @@ and the wing. Convex counts changeable reactions by browser
 tour controls and a 2D route for browsers without WebGL 2 (`src/Visit.tsx`).
 Verified both views in mobile Chromium emulation and checked an upload in
 both collections locally. All 17 tests passed with local Convex.
+
+### 2026-12-30 - f6ef0db
+Split contribution into capture, story and placement. Visitors can edit the
+draft, preview the plaque and confirm public sharing (`src/Contribution.tsx`).
+The 3D camera follows the new exhibit across live room changes, with a jump
+for reduced motion (`src/walk/Tour.tsx`, `src/walk/Scene.tsx`). The gallery
+offers a framed reveal. Visitors can download a PNG card with a QR link
+(`src/card.ts`). Verified all three media paths, retry, a second browser,
+three concurrent insertions and QR decoding locally. All 19 tests passed.
