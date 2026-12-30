@@ -37,12 +37,13 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 
 ## 3 · Contributing and sharing
 
-1. Capture or choose a photo, record up to a minute of voice, or combine the two. Preserve voice-only contributions. Keep progress on Back and failed uploads.
-2. Add a title and optional memory. Offer prompts such as “Who gave it to you?” and “What would someone never know just by looking at this?” Keep typed input available. For AssemblyAI, ask separately before sending audio, keep credentials server-side, offer editable text and delete temporary files. Preserve the original voice publicly only by explicit choice.
-3. Suggest a room from the title and story, explain why, allow override and offer optional date, name and location. The visitor picks the room and the museum assigns the pedestal.
+- [x] Capture or choose a photo, record up to a minute of voice, or combine the two. Preserve voice-only contributions. Keep progress on Back and failed uploads.
+- [x] Add a title and optional memory. Offer prompts such as “Who gave it to you?” and “What would someone never know just by looking at this?” Keep typed input available.
+- [ ] For AssemblyAI, ask separately before sending audio, keep credentials server-side, offer editable text and delete temporary files. Preserve the original voice publicly only by explicit choice.
+- [x] Suggest a room from the title and story, explain why, allow override and offer optional date, name and location. The visitor picks the room and the museum assigns the pedestal.
 
-- [ ] Preview the actual framed object, title plaque and room before confirming public sharing. Keep the quick path short. Prevent duplicate submissions.
-- [ ] Glide to the new exhibit, light the plinth and show “Your memory has found a home.” Provide a reduced-motion jump. Offer a share link and downloadable museum card with title, number, room and QR code. Let a second device see the new display in real time.
+- [x] Preview the actual framed object, title plaque and room before confirming public sharing. Keep the quick path short. Prevent duplicate submissions.
+- [x] Glide to the new exhibit, light the plinth and show “Your memory has found a home.” Provide a reduced-motion jump. Offer a share link and downloadable museum card with title, number, room and QR code. Let a second device see the new display in real time.
 
 **Check** Test photo, voice and combined paths, permission denial, editing, retry, mobile camera access, correct placement and link opening on another device.
 

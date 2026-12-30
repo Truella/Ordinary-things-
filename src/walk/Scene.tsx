@@ -10,6 +10,7 @@ import { obstacles } from "./path";
 export type Peer = { _id: string; look: Look; pose: Pose; heartAt?: number };
 import type { Controls } from "./controls";
 export function Scene({
+  reveal,
   room,
   look,
   stops,
@@ -21,6 +22,7 @@ export function Scene({
   heart,
 }: {
   room: Space;
+  reveal: string;
   look: Look;
   stops: Stop[];
   ctrl: Controls;
@@ -30,6 +32,7 @@ export function Scene({
   peers: Peer[];
   heart: boolean;
 }) {
+  const featured = stops.find((s) => s.kind === "art" && s.item._id === reveal);
   const blocks = useMemo(() => obstacles(stops), [stops]);
 
   const display = useRef<import("three").Group>(null);
@@ -84,19 +87,33 @@ export function Scene({
       (portrait ? 4.35 : 4.1) + (ctrl.previous?.kind === "art" ? 0.9 : 0),
       pos.z + (portrait ? 6 : 5.15),
     );
+    if (featured && paused) cameraPos.set(featured.x, 3.25, featured.z + 4.8);
     camera.position.lerp(
       cameraPos,
-      initialized.current ? 1 - Math.exp(-9 * dt) : 1,
+      initialized.current &&
+        !(featured && matchMedia("(prefers-reduced-motion: reduce)").matches)
+        ? 1 - Math.exp(-9 * dt)
+        : 1,
     );
+    if (featured && paused && camera.position.distanceTo(cameraPos) > 0.01)
+      invalidate();
     initialized.current = true;
     camera.lookAt(
       camera.position.x,
-      1.65,
-      camera.position.z - (portrait ? 7.15 : 6.55),
+      featured && paused ? 1.15 : 1.65,
+      camera.position.z - (featured && paused ? 4.8 : portrait ? 7.15 : 6.55),
     );
   });
   return (
     <>
+      {featured && (
+        <pointLight
+          position={[featured.x, 3.35, featured.z + 1.3]}
+          color="#ffe2ae"
+          intensity={7}
+          distance={4.5}
+        />
+      )}
       <group ref={display}>
         <Hall
           room={room}
@@ -105,8 +122,10 @@ export function Scene({
           target={(s) => ctrl.walkTo(s, stops)}
         />
       </group>
-      <Avatar look={look} pose={pos} moving />
-      <PlayerMark pose={pos} heart={heart} />
+      <group visible={!(featured && paused)}>
+        <Avatar look={look} pose={pos} moving />
+        <PlayerMark pose={pos} heart={heart} />
+      </group>
       {peers.map((peer) => (
         <Neighbor key={peer._id} local={pos} other={peer.pose}>
           <Avatar look={peer.look} pose={peer.pose} />

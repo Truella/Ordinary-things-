@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rooms, galleries, eraOf } from "../convex/rooms.ts";
-import { layout } from "../src/walk/navigation.ts";
+import { layout, displayOffset } from "../src/walk/navigation.ts";
 import { Controls } from "../src/walk/controls.ts";
 import { obstacles, free } from "../src/walk/path.ts";
 
@@ -75,4 +75,11 @@ test("vintage dates group early decades and exclude unknown and out-of-range val
   assert.equal(eraOf("2019"), "2010s");
   for (const date of [undefined, "", "1949", "2020s", "200", "200x"])
     assert.equal(eraOf(date), undefined);
+});
+
+test("a newly published exhibit stays in the reveal when later arrivals fill its section", () => {
+  const shifted = [...exhibits, { _id: "new" }];
+  assert.equal(displayOffset(shifted, 0, "new"), 3);
+  assert.equal(displayOffset(shifted, 0, "three"), 0);
+  assert.equal(displayOffset(shifted, 3), 3);
 });

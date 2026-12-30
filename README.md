@@ -121,12 +121,23 @@ while the exhibit is public. Local development links only work on your machine.
 
 ## Capture an exhibit
 
-From **Add an object** or the curator’s desk, take a photo on a supported
-phone, choose an existing photo, record up to a minute of audio, or combine
-a photo and a recording. A title and permission to share are required.
-Written stories, credit, location and room selection are optional. The room
-suggestion uses only the title and written story. Audio stays in the visitor’s
-own voice and is not transcribed. Voice-only exhibits use a framed sound wave.
+Start at **Add an object** or the curator’s desk.
+
+1. Take or choose a photo, record up to a minute of audio, or combine both.
+2. Give the exhibit a title. Write an optional memory or try another prompt.
+3. Preview your framed exhibit and title plaque. Check the suggested room or
+   choose another. Add a Vintage Wing date, name and location if you wish.
+   Review the recording, confirm permission and choose **Publish exhibit**.
+
+Back preserves the draft while the form is open. Closing the form discards it.
+The room suggestion uses only the title and written story. Voice-only exhibits
+use a framed sound wave. Recordings play in the visitor’s own voice. There is
+no transcription service connected.
+
+After publication, the 3D visitor approaches the lit pedestal. Reduced motion
+jumps straight to it. Gallery visitors see a framed reveal. Copy the link or
+download a PNG museum card with a short exhibit reference and a QR code for
+the full link. The browser creates the card locally.
 
 Use HTTPS or localhost for microphone access. Photos up to 30 MB are resized
 locally to a maximum edge of 1920 pixels and re-encoded as JPEG without EXIF.

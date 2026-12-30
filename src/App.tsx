@@ -18,8 +18,9 @@ import { galleries, type Gallery } from "../convex/rooms";
 import { inRoom, samples, number, type Exhibit } from "./collection";
 import Entrance, { type VisitMode } from "./Entrance";
 import { Contribution } from "./Contribution";
-import { Photo, Decades, Story, Rooms, About, Share } from "./Exhibits";
+import { Photo, Decades, Story, Rooms, About } from "./Exhibits";
 
+import { Arrival } from "./Pedestal";
 import Visit from "./Visit";
 type Panel =
   | "rooms"
@@ -431,26 +432,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
               ))}
             {panel === "arrival" &&
               (item._id === id ? (
-                <>
-                  <img
-                    className="receipt"
-                    alt=""
-                    src={item.imageUrl ?? undefined}
-                  />
-                  <span className="kicker">Exhibit added</span>
-                  <h2 id="panel-title">
-                    Your object is now part of the museum.
-                  </h2>
-                  <p>
-                    Find it in <strong>{item.room}</strong>
-                    {item.vintage && " and the Vintage Wing"} or share its
-                    exhibit link.
-                  </p>
-                  <Share item={item} />
-                  <button className="pill dark" onClick={dismiss}>
-                    View on display <ArrowRight />
-                  </button>
-                </>
+                <Arrival item={item} view={dismiss} />
               ) : (
                 <h2 id="panel-title">Preparing your exhibit…</h2>
               ))}

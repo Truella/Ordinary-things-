@@ -21,6 +21,17 @@ export function Photo({ item }: { item: Exhibit }) {
 }
 export function Share({ item }: { item: Exhibit }) {
   const [status, setStatus] = useState("");
+  const [card, setCard] = useState<"ready" | "busy" | "failed">("ready");
+  async function save() {
+    setCard("busy");
+    try {
+      const { downloadCard } = await import("./card");
+      await downloadCard(item, link.href);
+      setCard("ready");
+    } catch {
+      setCard("failed");
+    }
+  }
   const link = new URL(location.href);
   link.hash = "exhibit/" + item._id;
   async function copy() {
@@ -38,6 +49,17 @@ export function Share({ item }: { item: Exhibit }) {
         <span role="status">
           {status === "Link copied" ? status : "Copy exhibit link"}
         </span>
+      </button>
+      <button
+        className="text-btn"
+        disabled={card === "busy"}
+        onClick={() => void save()}
+      >
+        {card === "busy"
+          ? "Preparing card…"
+          : card === "failed"
+            ? "Retry card download"
+            : "Download museum card"}
       </button>
       {status === "manual" && (
         <input

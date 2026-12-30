@@ -1,0 +1,161 @@
+dialog.add,
+dialog.arrival {
+  width: min(555px, 95vw);
+}
+.add .sheet,
+.arrival .sheet {
+  padding: clamp(22px, 4vw, 36px);
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin: 8px 38px 0 0;
+}
+.steps i {
+  flex: 1;
+  height: 3px;
+  background: #e1d6c0;
+}
+.steps i[data-filled="true"] {
+  background: #946536;
+}
+.add #panel-title,
+.homecoming h2 {
+  font-size: clamp(2.2rem, 6vw, 3.1rem);
+  margin: 0.45rem 0 1.1rem;
+  outline: none;
+}
+.add .capture,
+.add .pair {
+  margin: 1rem 0;
+}
+.add details {
+  margin: 12px 0;
+  font-size: 0.87rem;
+}
+.add summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 600;
+}
+.add small {
+  display: block;
+  color: #625541;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.form-nav,
+.memory-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.add .form-nav .dark {
+  margin: 0;
+  flex: 1;
+}
+.form-nav button {
+  min-height: 46px;
+}
+.memory-prompt {
+  background: #eee4d0;
+  color: #593c21;
+  padding: 12px;
+  border-radius: 8px;
+  font: 1.2rem/1.15 var(--serif);
+}
+.memory-prompt button {
+  font:
+    600 0.8rem Body,
+    sans-serif;
+  text-decoration: underline;
+  min-width: 75px;
+  min-height: 44px;
+}
+.pedestal {
+  --wall: #733c30;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  color: #fff5d9;
+  background:
+    radial-gradient(ellipse at 50% -10%, #ffd5878c, transparent 62%),
+    linear-gradient(90deg, #120c08aa, transparent 42% 58%, #120c08aa),
+    var(--wall);
+}
+.pedestal[data-theme="1"] {
+  --wall: #174344;
+}
+.pedestal[data-theme="2"] {
+  --wall: #345976;
+}
+.pedestal[data-theme="3"] {
+  --wall: #61354b;
+}
+.pedestal:before {
+  content: "";
+  position: absolute;
+  inset: 0 12%;
+  border-inline: 1px solid #ffdb9738;
+  z-index: -1;
+}
+.pedestal span {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 12px;
+}
+.pedestal img {
+  height: clamp(88px, 16svh, 170px);
+  max-width: 75%;
+  object-fit: contain;
+  padding: 4px;
+  background: #fffaea;
+  outline: 3px solid #412416;
+  border: 2px solid #c99853;
+  box-shadow: 0 4px 24px #160d08ab;
+  margin-bottom: 5px;
+}
+.pedestal figcaption {
+  width: 73%;
+  padding: 9px 14px 14px;
+  background: linear-gradient(115deg, #e0cfa8, #fff1d3 40%, #dfc7a1);
+  color: #352215;
+  border-top: 5px double #ae8756;
+  text-align: center;
+  font: 600 1.15rem/1.02 var(--serif);
+  box-shadow: 0 -7px 22px #0003;
+}
+.homecoming .share {
+  margin: 8px 0 20px;
+}
+.homecoming .pill {
+  width: 100%;
+}
+.tour dialog.arrival {
+  margin: auto auto 0;
+  max-height: 51dvh;
+  border-radius: 20px 20px 0 0;
+}
+.tour dialog.arrival::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homecoming .pedestal {
+    animation: place-object 1.1s ease-out;
+  }
+  @keyframes place-object {
+    from {
+      opacity: 0.25;
+      transform: translateY(10px) scale(0.8);
+    }
+  }
+}
