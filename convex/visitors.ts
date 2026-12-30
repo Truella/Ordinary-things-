@@ -5,11 +5,20 @@ import { visitorFields, spaceValidator } from "./schema";
 import { skin, hair, coats, extras } from "./appearance";
 
 const lifetime = 25000;
+const switchGrace = 90000;
 
 // Each browser tab holds a private random capability. Only the row ID is public.
 export const move = mutation({
-  args: { ...visitorFields, token: v.string(), heart: v.boolean() },
-  handler: async (ctx, { token, room, section, look, pose, heart }) => {
+  args: {
+    ...visitorFields,
+    away: v.optional(v.boolean()),
+    token: v.string(),
+    heart: v.boolean(),
+  },
+  handler: async (
+    ctx,
+    { token, room, section, look, pose, heart, away = false },
+  ) => {
     const choices = [look.skin, look.hair, look.coat, look.extra];
     if (
       !/^[0-9a-f]{32}$/.test(token) ||
@@ -29,7 +38,8 @@ export const move = mutation({
       .withIndex("by_token", (q) => q.eq("token", token))
       .unique();
     const state = {
-      section,
+      section: section ?? 0,
+      away,
       room,
       look,
       pose,
@@ -37,7 +47,12 @@ export const move = mutation({
       ...(heart ? { heartAt: updated } : {}),
     };
     if (row) {
-      if (updated - row.updated >= 180)
+      if (
+        updated - row.updated >= 180 ||
+        row.away !== away ||
+        row.room !== room ||
+        row.section !== state.section
+      )
         await ctx.db.patch("visitors", row._id, state);
       return row._id;
     }
@@ -51,7 +66,8 @@ export const expire = internalMutation({
   handler: async (ctx, { id }) => {
     const row = await ctx.db.get("visitors", id);
     if (!row) return;
-    const remaining = row.updated + lifetime - Date.now();
+    const remaining =
+      row.updated + (row.away ? switchGrace : lifetime) - Date.now();
     if (remaining > 0)
       await ctx.scheduler.runAfter(remaining, internal.visitors.expire, { id });
     else await ctx.db.delete("visitors", id);
@@ -82,5 +98,30 @@ export const list = query({
       pose,
       heartAt,
     }));
+  },
+});
+
+// Keep counts independent of which section is on screen. Bound both reads.
+export const overview = query({
+  args: { room: spaceValidator, section: v.number() },
+  handler: async (ctx, { room, section }) => {
+    const occupants = await ctx.db
+      .query("visitors")
+      .withIndex("by_room", (q) => q.eq("room", room))
+      .take(101);
+    const nearby = await ctx.db
+      .query("visitors")
+      .withIndex("by_section", (q) => q.eq("room", room).eq("section", section))
+      .order("desc")
+      .take(16);
+    return {
+      count: occupants.length > 100 ? "100+" : String(occupants.length),
+      nearby: nearby.map(({ _id, look, pose, heartAt }) => ({
+        _id,
+        look,
+        pose,
+        heartAt,
+      })),
+    };
   },
 });

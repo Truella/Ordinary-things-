@@ -16,7 +16,11 @@ import { samples, number, type Exhibit } from "./collection";
 export function Photo({ item }: { item: Exhibit }) {
   const [failed, setFailed] = useState(false);
   return item.imageUrl && !failed ? (
-    <img src={item.imageUrl} alt={item.title} onError={() => setFailed(true)} />
+    <img
+      src={item.imageUrl}
+      alt={item.photoCredit?.alt ?? item.title}
+      onError={() => setFailed(true)}
+    />
   ) : (
     <small>Photo unavailable</small>
   );
@@ -166,7 +170,29 @@ export function Story({
         {item.story && <p>{item.story}</p>}
         <div className="byline">
           {item.isDemo ? (
-            "Fictional exhibit · Museum collection"
+            <>
+              Fictional story · Museum collection
+              {item.photoCredit && (
+                <small className="photo-credit">
+                  Photo ·{" "}
+                  <a
+                    href={item.photoCredit.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.photoCredit.artist}
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href={item.photoCredit.terms}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {item.photoCredit.license}
+                  </a>
+                </small>
+              )}
+            </>
           ) : (
             <>
               Contributed by {item.contributorName || "Anonymous"}
@@ -245,8 +271,9 @@ export function About({ browse }: { browse: () => void }) {
         their room and in the full exhibition.
       </p>
       <p>
-        The eight opening exhibits are fictional, with AI-generated
-        illustrations. Visitor exhibits use the photos and words people submit.
+        The eight opening stories are fictional. Each one pairs a real
+        photograph with an imagined memory. Open the story for photo credits.
+        Visitors share their own photographs and memories.
       </p>
       <button className="pill dark" onClick={browse}>
         Explore the rooms <ArrowRight />

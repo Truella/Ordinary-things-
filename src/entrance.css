@@ -14,7 +14,7 @@
   position: absolute;
   z-index: -2;
   inset: 0 0 23%;
-  background: url("/art/entrance.webp") center 54% / cover no-repeat;
+  background: url("/art/last-frame.jpg") center 30% / cover no-repeat;
 }
 .entrance:before {
   content: "";
@@ -123,7 +123,7 @@
 @media (max-aspect-ratio: 1/1) {
   .entrance-art {
     bottom: 38%;
-    background-position: center;
+    background-position: 67% 30%;
   }
   .entrance:before {
     background: linear-gradient(

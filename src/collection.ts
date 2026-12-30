@@ -11,6 +11,13 @@ export type Exhibit = {
   contributorName?: string;
   location?: string;
   isDemo: boolean;
+  photoCredit?: {
+    artist: string;
+    alt: string;
+    source: string;
+    license: string;
+    terms: string;
+  };
 };
 const originals: Pick<
   Exhibit,
@@ -81,13 +88,76 @@ const originals: Pick<
       "At dusk my brother cleaned the glass of our kerosene lamp with yesterday’s paper. I held the matches. Once the wick was lit we had just enough time for a shadow puppet show before supper.",
   },
 ];
+const photos: Record<string, NonNullable<Exhibit["photoCredit"]>> = {
+  cup: {
+    artist: "knoe",
+    alt: "A white enamel mug with a narrow black rim",
+    source: "https://commons.wikimedia.org/wiki/File:Enamel_mug.jpg",
+    license: "CC BY 3.0",
+    terms: "https://creativecommons.org/licenses/by/3.0/",
+  },
+  train: {
+    artist: "Steve Johnson",
+    alt: "A blue and red wooden train on curved tracks across a red carpet",
+    source: "https://commons.wikimedia.org/wiki/File:Brio_train_on_tracks.jpg",
+    license: "CC BY-SA 2.0",
+    terms: "https://creativecommons.org/licenses/by-sa/2.0/",
+  },
+  tape: {
+    artist: "Tim Reckmann",
+    alt: "A cassette with brown tape spilling out in loops",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Noname_blank_compact_cassette,_loose_tape_(1).jpg",
+    license: "CC BY 2.0",
+    terms: "https://creativecommons.org/licenses/by/2.0/",
+  },
+  key: {
+    artist: "Shixart1985",
+    alt: "Keys hanging from a white door with a house-shaped key ring",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Close-up_of_the_key_with_house_keychain.jpg",
+    license: "CC BY 2.0",
+    terms: "https://creativecommons.org/licenses/by/2.0/",
+  },
+  tin: {
+    artist: "darkday",
+    alt: "An open metal tin filled with buttons, thread and sewing supplies",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Tin_of_Buttons_(16618511938).jpg",
+    license: "CC BY 2.0",
+    terms: "https://creativecommons.org/licenses/by/2.0/",
+  },
+  lunchbox: {
+    artist: "Nillerdk",
+    alt: "A red plastic lunchbox with its lid resting across one corner",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Rosti_madkasse_model_4116.jpg",
+    license: "CC BY-SA 3.0",
+    terms: "https://creativecommons.org/licenses/by-sa/3.0/",
+  },
+  lantern: {
+    artist: "Undeka 11",
+    alt: "A weathered kerosene lantern on a lace tablecloth",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Vintage_rusty_kerosene_pressure_lantern_Petromax_on_lace_tablecloth.jpg",
+    license: "CC BY-SA 4.0",
+    terms: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  camera: {
+    artist: "Unsplash",
+    alt: "A film camera and travel photographs on a map",
+    source:
+      "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1920&q=85",
+    license: "Unsplash License",
+    terms: "https://unsplash.com/license",
+  },
+};
 export const samples: Exhibit[] = originals.map((item) => ({
   ...item,
   isDemo: true,
+  photoCredit: photos[item._id],
   imageUrl:
-    "/art/" +
-    item._id +
-    (["tin", "lunchbox", "lantern"].includes(item._id) ? ".svg" : ".webp"),
+    item._id === "camera" ? "/art/last-frame.jpg" : "/art/" + item._id + ".jpg",
 }));
 export const number = (value: number) => String(value).padStart(2, "0");
 

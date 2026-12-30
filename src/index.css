@@ -271,22 +271,16 @@ h1.long {
   user-select: none;
   -webkit-user-drag: none;
 }
-.artifact.cup {
-  width: 73%;
-  margin-bottom: -4%;
+.photo-credit {
+  display: block;
+  font-size: 0.85rem;
+  margin-top: 6px;
+  line-height: 1.6;
 }
-.artifact.key {
-  width: 66%;
-  margin-bottom: -4%;
-  transform: rotate(0);
-}
-.artifact.tape {
-  width: 75%;
-  margin-bottom: -4%;
-}
-.artifact.train {
-  width: 91%;
-  margin-bottom: -3%;
+.photo-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .artifact.framed img {
   width: auto;
@@ -294,8 +288,12 @@ h1.long {
   max-height: 37svh;
   padding: clamp(6px, 1vw, 18px);
   background: #f7f0e0;
-  border: 6px ridge #956537;
-  box-shadow: 0 0 0 3px #382812;
+  margin-inline: auto;
+  border: clamp(3px, 0.3vw, 6px) solid #39291d;
+  box-shadow:
+    0 0 0 1px #c9a267,
+    0 0 0 3px #312014,
+    0 8px 20px #160b0640;
 }
 .zoom {
   position: absolute;

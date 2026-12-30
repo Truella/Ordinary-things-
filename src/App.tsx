@@ -299,7 +299,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
           <motion.button
             key={panel === "arrival" ? "preparing" : item._id}
             aria-label={"Inspect " + item.title}
-            className={"artifact " + (item.isDemo ? item._id : "framed")}
+            className="artifact framed"
             onClick={() => show("inspect")}
             initial={{ opacity: 0, x: 26 * direction }}
             animate={{ opacity: 1, x: 0 }}

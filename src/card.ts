@@ -30,9 +30,24 @@ export async function downloadCard(item: Exhibit, link: string) {
     h = image.naturalHeight * scale;
   ctx.drawImage(image, 540 - w / 2, 517 - h / 2, w, h);
   ctx.fillStyle = "#183d32";
+  if (item.photoCredit) {
+    const { artist, license } = item.photoCredit;
+    ctx.font = "24px Body,sans-serif";
+    ctx.fillText(
+      "Photo · " + artist + " · " + license + " · Scan for source and terms",
+      540,
+      897,
+      925,
+    );
+  }
   ctx.textAlign = "left";
   ctx.font = "30px Body,sans-serif";
-  ctx.fillText("EXHIBIT  /  " + item._id.slice(-10).toUpperCase(), 80, 956);
+  ctx.fillText(
+    (item.isDemo ? "FICTIONAL STORY  /  " : "EXHIBIT  /  ") +
+      item._id.slice(-10).toUpperCase(),
+    80,
+    956,
+  );
   ctx.font = "62px Display,serif";
   const chars = Array.from(item.title);
   const lines: string[] = [];

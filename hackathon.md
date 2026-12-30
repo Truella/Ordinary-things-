@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI universal-2 (optional, disabled on Development)
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-30T13:43:26Z
+- **Last updated:** 2026-12-30T18:03:52Z
 
 ## Partner evidence
 
@@ -112,3 +112,17 @@ responses. Verified 28 files, guestbook loading and linked previews on Developme
 - Added one-time recovery codes for moving an exhibit’s removal rights between browsers. Verified transfer, playback and removal with local browser sessions and a simulated microphone.
 - Added rate-limited optional Sentry reports. Live Sentry delivery and AssemblyAI transcription still need provider verification.
 - Passed lint, type checking, the build and 28 automated tests. Deployed to Convex Development and matched all 28 hosted files against the build. Checked the daily story, sound controls, guestbook, linked preview and 2D tour on the live site with WebGL disabled.
+
+### 2026-12-30 - 895055a
+
+- Replaced the entrance illustration and the fictional camera exhibit image with a film camera photograph from Unsplash. Linked the source and license in README.md.
+- Counted shared sessions across room sections, kept nearby avatars local to a section and added a 90-second grace period for tabs reporting that they are hidden. Preserved visits while changing avatars.
+- Added section controls to the room guide and handled removal of the last object in a section. Each section displays at most three objects.
+- Verified two local Chromium sessions through avatar editing, a simulated 30-second tab switch, separate Vintage sections and exit. Local Convex tests covered expiry. Lint, type checking, the build and floor tests passed.
+- Published to Convex Development and checked all 29 files against the build. Checked the photographic entrance at desktop and phone widths and the WebGL-free route.
+
+### 2026-12-30 - df330f1
+
+- Replaced seven starter illustrations with photographs from Wikimedia Commons. All eight fictional starter stories now use photographs. Documented the individual credits and licenses in [Collection photographs](docs/photographs.md).
+- Framed the photographs in the gallery and 3D rooms. Added descriptive alternative text, source and license links on stories, and photo credits on downloadable cards.
+- Passed lint, type checking, the build, 30 existing tests with local Convex and a new photo-credit test. Checked the 3D pedestal locally and opened all eight stories on Convex Development. Downloaded the train card and matched all 27 hosted files against the build.
