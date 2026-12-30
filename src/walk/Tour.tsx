@@ -1,3 +1,4 @@
+import { CameraMenu, CameraSurface } from "./CameraControls";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
@@ -408,7 +409,7 @@ export default function Tour(props: VisitProps) {
         />
       ) : (
         <div className="tour" onPointerDown={() => hint(false)}>
-          <div className="world" onPointerDown={cancelJourney}>
+          <CameraSurface ctrl={ctrl}>
             <Canvas
               frameloop="demand"
               dpr={[1, 1.35]}
@@ -424,6 +425,7 @@ export default function Tour(props: VisitProps) {
               <fog attach="fog" args={["#27302e", 10, 25]} />
               <Scene
                 key={room + offset}
+                cancelJourney={cancelJourney}
                 guide={guide}
                 reveal={reveal}
                 room={room}
@@ -437,7 +439,8 @@ export default function Tour(props: VisitProps) {
                 heart={heart}
               />
             </Canvas>
-          </div>
+          </CameraSurface>
+          <CameraMenu ctrl={ctrl} />
           <MiniMap ctrl={ctrl} stops={stops} peers={peers} open={guide} />
           <div className="tour-bar">
             <button onClick={exit} aria-label="Back to gallery">
@@ -483,7 +486,7 @@ export default function Tour(props: VisitProps) {
           )}
           {step < 0 && intro && !near && !destinationRoom && (
             <div className="hint">
-              Tap the floor to walk · Select an exhibit or doorway
+              Drag to look around · Pinch to zoom · Tap to walk
               <span> · WASD or arrows to move</span>
             </div>
           )}

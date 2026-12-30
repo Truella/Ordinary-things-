@@ -521,7 +521,7 @@ export function Hall({
         </>
       )}
       {[-1, 1].map((d) => (
-        <group key={d} position={[d * 3.25, 4.54, -2.85]}>
+        <group key={d} name="roof" position={[d * 3.25, 4.54, -2.85]}>
           <Box at={[0, 0.72, 0]} size={[0.04, 1.48, 0.04]} color={brass} />
           <mesh>
             <sphereGeometry args={[0.225, 14, 12]} />
@@ -559,27 +559,46 @@ export function Hall({
         </group>
       ))}
       <Shade at={[0, 0.01, -4.5]} size={[6, 3]} />
-      <Box at={[0, 6.03, 3]} size={[14, 0.15, 18]} color={stone} />
-      {[-4, -2, 0, 2, 4].map((x) => (
-        <Box
-          key={x}
-          at={[x, 5.88, 0]}
-          size={[0.09, 0.11, 11.6]}
-          color={brass}
+      <group name="roof">
+        <Box at={[0, 6.03, 3]} size={[14, 0.15, 18]} color={stone} />
+        {[-4, -2, 0, 2, 4].map((x) => (
+          <Box
+            key={x}
+            at={[x, 5.88, 0]}
+            size={[0.09, 0.11, 11.6]}
+            color={brass}
+          />
+        ))}
+      </group>
+      <group position={[0, 0, 11.82]} rotation-y={Math.PI}>
+        <Box at={[0, 3, 0]} size={[14, 6, 0.24]} color={wall} />
+        <Box at={[0, 0.7, 0.14]} size={[14, 1.4, 0.12]} color={wood} />
+        <Box at={[0, 1.42, 0.21]} size={[14, 0.065, 0.08]} color={brass} />
+        <Sign
+          text="Museum of Ordinary Things"
+          width={5.1}
+          height={0.86}
+          at={[0, 3.22, 0.17]}
         />
-      ))}
+        {[-5, -3, 3, 5].map((x) => (
+          <group key={x}>
+            <Box at={[x, 3, 0.19]} size={[0.36, 6, 0.22]} color={stone} />
+            <Box at={[x, 5.24, 0.23]} size={[0.6, 0.18, 0.27]} color={brass} />
+          </group>
+        ))}
+      </group>
       <Box at={[0, 3, -5.84]} size={[14, 6, 0.3]} color={wall} />
       <Box at={[0, 1, -5.63]} size={[14, 2, 0.13]} color={wood} />
       <Box at={[0, 2, -5.51]} size={[14, 0.075, 0.12]} color={brass} />
       <Sign text={room} width={3.15} height={0.49} at={[0, 4.78, -5.33]} />
       {[-1, 1].map((d) => (
         <group key={d}>
-          <Box at={[6.96 * d, 3, 0]} size={[0.12, 6, 12]} color={wall} />
-          <Box at={[6.84 * d, 0.43, 0]} size={[0.14, 0.86, 12]} color={wood} />
-          <Box at={[6.78 * d, 0.92, 0]} size={[0.14, 0.08, 12]} color={brass} />
+          <Box at={[6.96 * d, 3, 3]} size={[0.12, 6, 18]} color={wall} />
+          <Box at={[6.84 * d, 0.43, 3]} size={[0.14, 0.86, 18]} color={wood} />
+          <Box at={[6.78 * d, 0.92, 3]} size={[0.14, 0.08, 18]} color={brass} />
           <WallPanel room={room} side={d} />
           <Bench side={d} />
-          {[-4, 4].map((z) => (
+          {[-4, 4, 8.6].map((z) => (
             <group key={z}>
               <Box
                 at={[6.82 * d, 3.1, z]}
@@ -631,6 +650,7 @@ export function Hall({
           name={s.kind}
           position={[s.x, 0, s.z]}
           onClick={(e) => {
+            if (!e.eventObject.visible) return;
             e.stopPropagation();
             target(s);
           }}

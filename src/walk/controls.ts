@@ -1,7 +1,9 @@
+import { relative, View } from "./camera.ts";
 import { approach, distance, type Stop, type Point } from "./navigation.ts";
 import { free, obstacles, route } from "./path.ts";
 
 export class Controls {
+  readonly view = new View();
   listeners = new Set<() => void>();
   pose = { x: 0, z: 3.55, yaw: Math.PI };
   keys = new Set<string>();
@@ -16,10 +18,12 @@ export class Controls {
   }
   reset() {
     this.previous = undefined;
+    this.view.leaveDisplay();
     Object.assign(this.pose, { x: 0, z: 3.55, yaw: Math.PI });
     this.stop();
   }
   stop() {
+    this.view.cancelTap();
     this.keys.clear();
     this.path = [];
     this.goal = undefined;
@@ -31,6 +35,7 @@ export class Controls {
     this.stick = { x, z };
   }
   tap(to: Point, blocks: ReturnType<typeof obstacles>) {
+    this.view.cancelTap();
     this.goal = undefined;
     this.path = route(this.pose, to, blocks);
     this.listeners.forEach((draw) => draw());
@@ -61,6 +66,8 @@ export class Controls {
     let x = held("d", "arrowright") - held("a", "arrowleft") + this.stick.x;
     let z = held("s", "arrowdown") - held("w", "arrowup") + this.stick.z;
     if (Math.hypot(x, z) > 0.09) {
+      this.view.cancelTap();
+      ({ x, z } = relative(x, z, this.view.yaw));
       this.path = [];
       this.goal = undefined;
     } else if (this.path.length) {
@@ -69,6 +76,7 @@ export class Controls {
       z = waypoint.z - pos.z;
       if (Math.hypot(x, z) < 0.04) this.path.shift();
     }
+    const wasMoving = this.moving;
     const length = Math.hypot(x, z);
     this.moving = length > 0.01;
     if (this.moving) {
@@ -87,6 +95,7 @@ export class Controls {
       (s) => distance(s, pos) < (s.kind === "door" ? 1.25 : 1.95),
     );
     if (closest !== this.previous) {
+      if (closest?.kind !== "art") this.view.leaveDisplay();
       this.previous = closest;
       near(closest);
     }
@@ -101,6 +110,17 @@ export class Controls {
         : goal.kind === "door"
           ? closest.kind === "door" && closest.room === goal.room
           : closest.kind === "desk");
+    if (
+      closest?.kind === "art" &&
+      (arrived ||
+        (wasMoving &&
+          !this.moving &&
+          Math.abs(closest.x - pos.x) < 0.55 &&
+          pos.z > closest.z))
+    ) {
+      pos.yaw = Math.PI;
+      this.view.frame();
+    }
     if (closest && (arrived || (closest.kind === "door" && pos.z < -4.86))) {
       this.goal = undefined;
       this.path = [];

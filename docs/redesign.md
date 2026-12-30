@@ -13,6 +13,7 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 - [x] Show position, heading, exits, pedestals, desk and nearby shared visitors on a collapsible map. Expand it to select a stop or jump rooms.
 - [x] Draw the auto-walk path on the map and count visited spaces and stories within the current visit.
 - [x] Add a physical directory, golden floor directions, cross-room auto-walk, pinch zoom, pan and recenter. Save progress between visits and mark new additions. Use accurate aggregate counts before displaying totals at the entrance. Never count solo visitors as shared.
+- [x] Add Follow, First person and Overhead camera controls, drag to turn and tilt, pinch and wheel zoom, reset behind the avatar and camera-relative movement.
 - [x] Add a wave, new room materials and lighting.
 - [ ] Check the entrance photograph and the Hall on physical phones. Keep reduced motion, keyboard access and a non-WebGL route.
 
