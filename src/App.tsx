@@ -48,6 +48,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const [room, filter] = useState<Gallery>();
   const [indexRoom, setIndexRoom] = useState<Gallery>();
   const [id, select] = useState(() => exhibitHash() ?? items[0]._id);
+  const [parent, respond] = useState<Exhibit>();
   const [panel, open] = useState<Panel>();
   const [pending, setPending] = useState(false);
   const [direction, setDirection] = useState(1);
@@ -65,6 +66,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   const start = Math.max(0, Math.min(index - 2, visible.length - 5));
   const excerpt = item.story.split("\n")[0];
   function show(which: Panel) {
+    if (which === "story") select(item._id);
     if (!panel) trigger.current = document.activeElement as HTMLElement;
     if (which === "collection") setIndexRoom(room);
     open(which);
@@ -72,6 +74,7 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   function dismiss() {
     if (pending) return;
     dialog.current?.close();
+    respond(undefined);
     open(undefined);
     const target = trigger.current;
     requestAnimationFrame(() => {
@@ -132,7 +135,8 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   if (walking)
     return (
       <Visit
-        contribute={() => {
+        contribute={(source) => {
+          respond(source);
           walk(undefined);
           show("add");
         }}
@@ -403,7 +407,20 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 </button>
               </>
             )}
-            {panel === "story" && <Story item={item} offline={!!offline} />}
+            {panel === "story" && id !== item._id && (
+              <h2 id="panel-title">This exhibit has left the museum.</h2>
+            )}
+            {panel === "story" && id === item._id && (
+              <Story
+                item={item}
+                offline={!!offline}
+                reply={() => {
+                  respond(item);
+                  show("add");
+                }}
+                removed={dismiss}
+              />
+            )}
             {panel === "add" &&
               (offline ? (
                 <>
@@ -415,9 +432,11 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                 </>
               ) : (
                 <Contribution
+                  parent={parent}
                   pending={pending}
                   setPending={setPending}
                   done={(newId) => {
+                    respond(undefined);
                     filter(undefined);
                     select(newId);
                     open("arrival");

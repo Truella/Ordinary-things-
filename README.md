@@ -131,8 +131,8 @@ Start at **Add an object** or the curator’s desk.
 
 Back preserves the draft while the form is open. Closing the form discards it.
 The room suggestion uses only the title and written story. Voice-only exhibits
-use a framed sound wave. Recordings play in the visitor’s own voice. There is
-no transcription service connected.
+use a framed sound wave. Recordings play in the visitor’s own voice. Optional
+transcription requires separate consent and server configuration below.
 
 After publication, the 3D visitor approaches the lit pedestal. Reduced motion
 jumps straight to it. Gallery visitors see a framed reveal. Copy the link or
@@ -142,15 +142,61 @@ the full link. The browser creates the card locally.
 Use HTTPS or localhost for microphone access. Photos up to 30 MB are resized
 locally to a maximum edge of 1920 pixels and re-encoded as JPEG without EXIF.
 Recordings use MP4, WebM or Ogg depending on browser support. Convex checks
-the declared media type and 5 MB limit per file. The one-minute timer is a
-client-side recording limit. Uploads start only on submission.
+the declared media type, basic file signatures and the 5 MB limit per file. The one-minute timer is a
+client-side recording limit. Publication uploads start on submission.
 
 To smoke test locally, open the gallery in two tabs. Preview a photo and voice
 clip, confirm permission and submit. Open the new exhibit in the second tab
 and play the recording. Repeat with just a photo and just audio. Test declining
 microphone permission and retrying after a failed upload. Only share content
-you can make public. Uploads are anonymous. Before promoting the site, consider
-rate limits, moderation and cleanup for abandoned uploads.
+you can make public. Uploads are anonymous.
+
+## Guestbooks, ownership and moderation
+
+Open any story in the gallery or either tour to read its 30 newest notes.
+Public notes are limited to 180 characters. Use **This reminds me of…** to
+create a linked exhibit. Each new object can refer to one older object, which
+keeps the links acyclic. Each story shows its 12 most recent responses.
+
+A random browser key authorizes removal of new notes and exhibits. Convex
+stores the key’s digest and excludes it from public responses. People sharing
+a browser profile share its removal rights. Clearing site data, losing the
+device or closing a private session can lose access. Older anonymous uploads
+have no removal key. Ask a curator to review those through **Report exhibit**.
+Removing an object deletes its media and clears related notes, reactions and
+reports in batches. Other people’s exhibits stay online with the link removed.
+
+Curators can review the `reports` table in the Convex dashboard. Match
+`exhibit` to the exhibit ID and `note` to the optional guestbook entry.
+Run the internal mutation `community:review` with the report ID as `report`
+and either `dismiss` or `remove` as `decision`. Removal permanently deletes
+the reported note or exhibit. Public clients cannot run this mutation.
+
+Per-minute limits apply per browser and museum-wide. The respective limits
+are 12/120 uploads, 6/60 publications, 6/120 notes, 10/100 reports and 2/6
+transcription requests. Browser limits can be bypassed by clearing storage.
+Unclaimed staged uploads expire after 24 hours. File signatures do not prove
+media safety. Review traffic, moderation capacity and provider spend before
+a public launch.
+
+## Optional AssemblyAI transcription
+
+In the Convex dashboard for the intended deployment, set the server environment
+variable `ASSEMBLYAI_API_KEY` to a key with access to the EU API. Keep it out
+of Vite and Git. Without a key the recording and typing paths still work.
+See [AssemblyAI documentation](https://www.assemblyai.com/docs).
+
+After recording, open **Turn my recording into editable text** in step 2.
+Only the separate checkbox and **Send for transcription** start a request.
+AssemblyAI gets a URL for a temporary audio copy. The action deletes that
+copy on completion or error, with scheduled cleanup after ten minutes. It
+also requests transcript deletion from AssemblyAI. Provider retention and
+billing policies still apply. Review the text before replacing your story.
+To publish text with a photo but without the recording, go Back and remove
+the audio. Transcription alone never publishes anything.
+
+The provider tests use simulated responses. Verify a short, consented
+recording against the actual account before claiming a live integration.
 
 Adapted from the [Convex React Vite template](https://github.com/convex/templates/tree/main/template-react-vite)
 under its [Apache license](docs/convex-template-license.txt).

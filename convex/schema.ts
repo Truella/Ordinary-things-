@@ -40,7 +40,29 @@ export default defineSchema({
     exhibit: v.string(),
     counts: v.array(v.number()),
   }).index("by_exhibit", ["exhibit"]),
+  limits: defineTable({
+    key: v.string(),
+    start: v.number(),
+    count: v.number(),
+  }).index("by_key", ["key"]),
+  drafts: defineTable({ file: v.id("_storage"), owner: v.string() }).index(
+    "by_file",
+    ["file"],
+  ),
+  notes: defineTable({
+    exhibit: v.string(),
+    owner: v.string(),
+    body: v.string(),
+  }).index("by_exhibit", ["exhibit"]),
+  reports: defineTable({
+    exhibit: v.string(),
+    note: v.optional(v.id("notes")),
+    reason: v.string(),
+    reporter: v.string(),
+  }).index("by_target", ["exhibit", "note", "reporter"]),
   exhibits: defineTable({
+    owner: v.optional(v.string()),
+    inspiredBy: v.optional(v.string()),
     vintage: v.optional(v.string()),
     title: v.string(),
     room: v.optional(roomValidator),
@@ -53,6 +75,7 @@ export default defineSchema({
     isDemo: v.boolean(),
     createdAt: v.number(),
   })
+    .index("by_parent", ["inspiredBy"])
     .index("by_audio", ["audioStorageId"])
     .index("by_image", ["imageStorageId"])
     .index("by_demo_created", ["isDemo", "createdAt"]),

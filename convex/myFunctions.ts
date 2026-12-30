@@ -1,3 +1,5 @@
+import { identity, limit, lookup } from "./community";
+import { claim } from "./uploads";
 import { query, mutation, type QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { paginationOptsValidator } from "convex/server";
@@ -52,11 +54,6 @@ export const findExhibit = query({
   },
 });
 
-export const generateUploadUrl = mutation({
-  args: {},
-  handler: (ctx) => ctx.storage.generateUploadUrl(),
-});
-
 export const createExhibit = mutation({
   args: {
     imageStorageId: v.optional(v.id("_storage")),
@@ -66,6 +63,8 @@ export const createExhibit = mutation({
     contributorName: v.optional(v.string()),
     location: v.optional(v.string()),
     permission: v.literal(true),
+    secret: v.string(),
+    inspiredBy: v.optional(v.string()),
     room: v.optional(roomValidator),
     vintage: v.optional(v.string()),
   },
@@ -89,22 +88,17 @@ export const createExhibit = mutation({
       (audioStorageId &&
         audioError(await ctx.db.system.get("_storage", audioStorageId)));
     if (error) throw new ConvexError(error);
-    const existing =
-      imageStorageId &&
-      (await ctx.db
-        .query("exhibits")
-        .withIndex("by_image", (q) => q.eq("imageStorageId", imageStorageId))
-        .first());
-    if (existing) throw new ConvexError("This photo is already on display.");
-    if (
-      audioStorageId &&
-      (await ctx.db
-        .query("exhibits")
-        .withIndex("by_audio", (q) => q.eq("audioStorageId", audioStorageId))
-        .first())
-    )
-      throw new ConvexError("This recording is already on display.");
+    const owner = await identity(args.secret);
+    if (args.inspiredBy !== undefined && !(await lookup(ctx, args.inspiredBy)))
+      throw new ConvexError(
+        "The original exhibit is no longer available. Unlink it to continue.",
+      );
+    await limit(ctx, owner, "publish");
+    for (const file of [imageStorageId, audioStorageId])
+      if (file) await claim(ctx, file, owner);
     return ctx.db.insert("exhibits", {
+      owner,
+      inspiredBy: args.inspiredBy,
       audioStorageId,
       ...fields,
       room: args.room ?? suggestRoom(fields.title, fields.story),

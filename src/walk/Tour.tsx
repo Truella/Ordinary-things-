@@ -178,6 +178,7 @@ export default function Tour(props: VisitProps) {
   const [seen, markSeen] = useState(() => new Set<string>());
   const [target, choose] = useState(mode === "hall" ? "" : start._id);
   const [near, approach] = useState<Stop>();
+  const [parent, respond] = useState<Exhibit>();
   const [story, setStory] = useState(start);
   const [pending, setPending] = useState(false);
   const openOnArrival = useRef(false);
@@ -227,6 +228,7 @@ export default function Tour(props: VisitProps) {
     if (stop.kind === "door") go(stop.room);
     else if (stop.kind === "desk") {
       setStep(-1);
+      respond(undefined);
       show("add");
     } else {
       if (route[step]?._id !== stop.item._id) setStep(-1);
@@ -342,6 +344,9 @@ export default function Tour(props: VisitProps) {
       window.removeEventListener("blur", reset);
     };
   });
+  const withdrawn =
+    (panel === "inspect" || panel === "arrival" || panel === "story") &&
+    !items.some((it) => it._id === story._id);
   if (failed) return <LightTour {...props} />;
   if (notice)
     return (
@@ -589,10 +594,13 @@ export default function Tour(props: VisitProps) {
                 </button>
               </>
             )}
-            {panel === "arrival" && (
+            {withdrawn && (
+              <h2 id="panel-title">This exhibit has left the museum.</h2>
+            )}
+            {!withdrawn && panel === "arrival" && (
               <Arrival item={story} view={close} inRoom />
             )}
-            {panel === "story" && (
+            {!withdrawn && panel === "story" && (
               <>
                 {step >= 0 && (
                   <div className="route-bar">
@@ -603,7 +611,17 @@ export default function Tour(props: VisitProps) {
                     </button>
                   </div>
                 )}
-                <Story item={story} offline={offline} guided={step >= 0} />
+                <Story
+                  reply={() => {
+                    respond(story);
+                    setStep(-1);
+                    show("add");
+                  }}
+                  removed={close}
+                  item={story}
+                  offline={offline}
+                  guided={step >= 0}
+                />
                 <div className="story-tools">
                   {step < 0 && exhibits.length > 1 && (
                     <button
@@ -630,7 +648,7 @@ export default function Tour(props: VisitProps) {
                 </div>
               </>
             )}
-            {panel === "inspect" && (
+            {!withdrawn && panel === "inspect" && (
               <>
                 <h2 id="panel-title">{story.title}</h2>
                 <Photo item={story} />
@@ -654,6 +672,7 @@ export default function Tour(props: VisitProps) {
                 </>
               ) : (
                 <Contribution
+                  parent={parent}
                   pending={pending}
                   setPending={setPending}
                   done={(id) => {

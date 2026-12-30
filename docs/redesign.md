@@ -39,7 +39,8 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 
 - [x] Capture or choose a photo, record up to a minute of voice, or combine the two. Preserve voice-only contributions. Keep progress on Back and failed uploads.
 - [x] Add a title and optional memory. Offer prompts such as “Who gave it to you?” and “What would someone never know just by looking at this?” Keep typed input available.
-- [ ] For AssemblyAI, ask separately before sending audio, keep credentials server-side, offer editable text and delete temporary files. Preserve the original voice publicly only by explicit choice.
+- [x] Gate optional AssemblyAI transcription on a server key and separate consent. Allow transcript editing, delete temporary audio and require permission before publishing.
+- [ ] Verify the provider with a configured account and consented recording.
 - [x] Suggest a room from the title and story, explain why, allow override and offer optional date, name and location. The visitor picks the room and the museum assigns the pedestal.
 
 - [x] Preview the actual framed object, title plaque and room before confirming public sharing. Keep the quick path short. Prevent duplicate submissions.
@@ -49,8 +50,10 @@ The four themed collections, gallery, exhibit links, 3D walk, avatar picker, opt
 
 ## 4 · Community and public launch
 
-- [ ] Before broader promotion add server-side file inspection, upload and posting limits, abandoned-file cleanup, reporting, moderation, and secure contributor-only removal including media and related content. Decide between private recovery links and accounts before promising ownership.
-- [ ] Add short exhibit guestbook notes and “This reminds me of…” contributions. Store explicit links between existing exhibit IDs, avoid loops in trails and hide removed items. Consider Supermemory for consented related memories and Mastra for personalized tours only after the basic path works.
+- [x] Check file signatures, limit uploads and posts, expire abandoned drafts, and support private reports and curator review. Authorize removal of new uploads using a browser key. Delete media and associated notes while preserving linked contributions.
+- [ ] Before wider promotion assess full media decoding, abuse controls and recovery across devices.
+- [x] Add short exhibit guestbook notes and “This reminds me of…” contributions. Store explicit links between existing exhibit IDs, avoid loops in trails and hide removed items.
+- [ ] Consider Supermemory for consented related memories and Mastra for personalized tours only after the basic path works.
 - [ ] Add daily spotlight and distinct muted-by-default room ambience last. Keep narration and recorded voices intelligible. Avoid surprise audio.
 - [ ] Test Sentry with a controlled error if adopted. Exclude personal content. Confirm the current Build Break deadline, eligibility and partner list on the official site. Record only verified integrations in the log. Test Production separately before submission.
 

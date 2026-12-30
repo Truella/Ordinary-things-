@@ -1,5 +1,9 @@
+import { Transcript } from "./Transcript";
 import { useState, useRef, type FormEvent } from "react";
-import { useMutation } from "convex/react";
+import { browserKey } from "./ownership";
+import type { Exhibit } from "./collection";
+import { ConvexError } from "convex/values";
+import { useAction, useMutation } from "convex/react";
 import {
   Camera,
   ImagePlus,
@@ -16,15 +20,18 @@ import { Pedestal } from "./Pedestal";
 import { rooms, recommendation, type Room } from "../convex/rooms";
 
 export function Contribution({
+  parent,
   done,
   pending,
   setPending,
 }: {
+  parent?: Exhibit;
   done: (id: string) => void;
   pending: boolean;
   setPending: (b: boolean) => void;
 }) {
-  const upload = useMutation(api.myFunctions.generateUploadUrl);
+  const upload = useAction(api.uploads.upload);
+  const [linked, link] = useState(!!parent);
   const create = useMutation(api.myFunctions.createExhibit);
   const [error, setError] = useState("");
   const [photo, preview, setPhoto] = usePreview();
@@ -80,19 +87,11 @@ export function Contribution({
     if (!blob) return;
     const previous = uploads.current.get(blob);
     if (previous) return previous;
-    const request = upload()
-      .then(async (url) => {
-        const response = await fetch(url, {
-          method: "POST",
-          body: blob,
-          headers: { "Content-Type": blob.type },
-        });
-        if (!response.ok) throw new Error("Upload failed");
-        const { storageId } = (await response.json()) as {
-          storageId: Id<"_storage">;
-        };
-        return storageId;
-      })
+    const request = blob
+      .arrayBuffer()
+      .then((bytes) =>
+        upload({ secret: browserKey(), bytes, contentType: blob.type }),
+      )
       .catch((error) => {
         uploads.current.delete(blob);
         throw error;
@@ -129,6 +128,8 @@ export function Contribution({
       done(
         await create({
           ...fields,
+          secret: browserKey(),
+          inspiredBy: linked ? parent?._id : undefined,
           imageStorageId,
           audioStorageId,
           permission: true,
@@ -136,9 +137,11 @@ export function Contribution({
           vintage: vintage || undefined,
         }),
       );
-    } catch {
+    } catch (cause) {
       setError(
-        "We couldn’t add your object. Check your connection, then try again.",
+        cause instanceof ConvexError
+          ? String(cause.data)
+          : "We couldn’t add your object. Check your connection, then try again.",
       );
     } finally {
       saving.current = false;
@@ -157,6 +160,14 @@ export function Contribution({
         {["Add an object", "Tell its story", "Find its place"][step - 1]}
       </h2>
       <fieldset disabled={pending}>
+        {linked && parent && (
+          <div className="reply-to">
+            Inspired by <b>{parent.title}</b>
+            <button type="button" onClick={() => link(false)}>
+              Unlink
+            </button>
+          </div>
+        )}
         {step === 1 && (
           <>
             <p>Share a photo, a voice memory or both.</p>
@@ -241,7 +252,8 @@ export function Contribution({
                 </button>
               )}
               <small>
-                Preview before sharing. Nothing uploads until you publish.
+                Media stays on this device until you publish or request
+                transcription.
               </small>
             </div>
           </>
@@ -271,6 +283,7 @@ export function Contribution({
                 placeholder="Take us back to a moment you remember…"
               />
             </label>
+            {voice.audio && <Transcript clip={voice.audio} insert={setStory} />}
             <div className="memory-prompt">
               <span aria-live="polite">{prompts[prompt]}</span>
               <button
@@ -372,7 +385,10 @@ export function Contribution({
                 </label>
               </div>
             </details>
-            <small>Your exhibit and any details you add will be public.</small>
+            <small>
+              Your exhibit and details will be public. Keep this browser’s site
+              data to remove it later.
+            </small>
             <label className="permission">
               <input
                 key={clip ?? "no-recording"}

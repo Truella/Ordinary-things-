@@ -11,7 +11,7 @@ export type VisitProps = {
   start: Exhibit;
   offline: boolean;
   exit: () => void;
-  contribute: () => void;
+  contribute: (parent?: Exhibit) => void;
   loadMore?: () => void;
   loading?: boolean;
 };
@@ -120,6 +120,8 @@ export function LightTour({
           <Decades items={group} jump={jump} current={current} />
         )}
         <Story
+          reply={() => contribute(current)}
+          removed={exit}
           key={current._id}
           guided={guided}
           item={current}
@@ -127,7 +129,9 @@ export function LightTour({
         />
       </div>
       <div className="light-nav">
-        {!offline && <button onClick={contribute}>+ Add an object</button>}
+        {!offline && (
+          <button onClick={() => contribute()}>+ Add an object</button>
+        )}
         {!guided && loadMore && (
           <button disabled={loading} onClick={loadMore}>
             Load earlier exhibits

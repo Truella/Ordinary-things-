@@ -1,3 +1,4 @@
+import { Guestbook } from "./Guestbook";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Link2, ArrowRight } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
@@ -126,10 +127,14 @@ export function Story({
   item,
   offline,
   guided,
+  reply,
+  removed,
 }: {
   item: Exhibit;
   offline: boolean;
   guided?: boolean;
+  reply: () => void;
+  removed: () => void;
 }) {
   return (
     <div className="story-layout">
@@ -171,6 +176,14 @@ export function Story({
         </div>
         {item.vintage && !offline && <Recollections exhibit={item._id} />}
         <Share item={item} />
+        {!offline && (
+          <Guestbook
+            key={item._id}
+            item={item}
+            reply={reply}
+            removed={removed}
+          />
+        )}
       </article>
     </div>
   );
