@@ -8,16 +8,18 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://fantastic-grasshopper-159.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting
-- **Partner stack:** convex
-- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, file storage, scheduled functions, static hosting
+- **Partner stack:** convex, assemblyai
+- **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, actions, file storage, scheduled functions, static hosting
 - **Auth:** none
-- **AI models:** none
+- **AI models:** AssemblyAI universal-2 (optional, disabled on Development)
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-30T12:12:22Z
+- **Last updated:** 2026-12-30T12:45:26Z
 
 ## Partner evidence
 
 - **Convex:** Validates contributions, stores photos and voice recordings, shares live visitor positions and counts exhibit reactions. Static hosting serves the gallery and 3D tour on the development deployment (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`, `convex/convex.config.ts`).
+
+- **AssemblyAI:** Optional transcription is wired to the EU API in `convex/assembly.ts` and `convex/transcription.ts`. The consent and editing controls in `src/Transcript.tsx` require server configuration. Development reports it disabled. Provider responses were simulated, so live transcription remains unverified.
 
 ## Log
 
@@ -92,3 +94,11 @@ for reduced motion (`src/walk/Tour.tsx`, `src/walk/Scene.tsx`). The gallery
 offers a framed reveal. Visitors can download a PNG card with a QR link
 (`src/card.ts`). Verified all three media paths, retry, a second browser,
 three concurrent insertions and QR decoding locally. All 19 tests passed.
+
+### 2026-12-30 - 7185367
+Added real-time guestbooks and linked memories (`src/Guestbook.tsx`).
+Convex checks media signatures and posting limits, cleans up staged files
+and handles reports and browser-key removal (`convex/uploads.ts`,
+`convex/community.ts`). Tested notes, publishing and removal across two
+local browser sessions. All 25 tests passed, including simulated AssemblyAI
+responses. Verified 28 files, guestbook loading and linked previews on Development.
