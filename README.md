@@ -4,7 +4,7 @@
 
 ![A film camera and travel photographs at the museum entrance](docs/gallery/entrance-photo.png)
 
-[Mobile entrance](docs/gallery/entry-photo-mobile.png) · [Browse the collection](docs/gallery/desktop.webp)
+[Mobile entrance](docs/gallery/entry-photo-mobile.png) · [Browse the collection](docs/gallery/photograph-gallery.png)
 
 A walkable museum where visitors share photographs, voice recordings and written memories. Built with Three.js, React, Vite, TypeScript, Tailwind and Convex.
 See the [PRD](docs/museum-prd.md) and [build plan](docs/museum-build-plan.md).
@@ -56,7 +56,7 @@ available. Walking avatars and the floor plan require 3D.
 entrance. Select **Walk through** in the gallery to approach the current exhibit
 in 3D. Select the museum logo to return to the entrance.
 
-[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/hall-release.png) · [Mobile hall](docs/gallery/hall-phone.png)
+[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/photograph-hall.png) · [Mobile hall](docs/gallery/photograph-hall-mobile.png) · [A photo on its pedestal](docs/gallery/photograph-pedestal.png)
 
 - Move with WASD, arrow keys, the joystick or a tap on the floor.
 - Approach a display and press E or tap the prompt. You can also tap a display
@@ -124,7 +124,7 @@ have separate limits of 12 and 120 respectively.
 
 The 2D gallery displays one object at a time. Open Rooms to follow a theme, or
 All objects to browse the index. The eight fictional exhibits in
-`src/collection.ts` use four generated illustrations, three original SVGs and a photograph.
+`src/collection.ts` pair fictional memories with real photographs. See the [photo credits](docs/photographs.md) for sources and licenses.
 The entrance and *The last frame* use [this photograph of a film camera and
 travel prints](https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=1920&q=85)
 under the [Unsplash License](https://unsplash.com/license). It illustrates

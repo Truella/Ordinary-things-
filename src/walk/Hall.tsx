@@ -163,20 +163,16 @@ function Picture({ item }: { item: Exhibit }) {
     h = w / ratio;
   return (
     <>
-      {!item.isDemo && (
-        <>
-          <Box
-            at={[0, 1.48 + h / 2, -0.065]}
-            size={[w + 0.16, h + 0.16, 0.09]}
-            color={brass}
-          />
-          <Box
-            at={[0, 1.48 + h / 2, -0.015]}
-            size={[w + 0.1, h + 0.1, 0.015]}
-            color={stone}
-          />
-        </>
-      )}
+      <Box
+        at={[0, 1.48 + h / 2, -0.065]}
+        size={[w + 0.16, h + 0.16, 0.09]}
+        color={brass}
+      />
+      <Box
+        at={[0, 1.48 + h / 2, -0.015]}
+        size={[w + 0.1, h + 0.1, 0.015]}
+        color={stone}
+      />
       {map && (
         <mesh position={[0, 1.48 + h / 2, 0.01]}>
           <planeGeometry args={[w, h]} />

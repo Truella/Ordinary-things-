@@ -6,7 +6,7 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
 import { mediaError } from "../convex/validation.ts";
 
-const photo = readFileSync("public/art/cup.webp");
+const photo = readFileSync("public/art/gallery.webp");
 const bytes = Uint8Array.from(photo).buffer;
 test("uploads reject mismatched types and truncated files", () => {
   assert.equal(mediaError(photo, "image/webp"), undefined);
