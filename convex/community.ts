@@ -29,6 +29,7 @@ const caps = {
   publish: [6, 60],
   note: [6, 120],
   report: [10, 100],
+  error: [1, 5],
 };
 export async function limit(
   ctx: MutationCtx,
@@ -109,6 +110,7 @@ export const book = query({
       .order("desc")
       .take(12);
     return {
+      recoverable: "owner" in item && !!item.owner,
       mine: "owner" in item && item.owner === owner,
       parent: parent ? { id: parent._id, title: parent.title } : null,
       replies: replies.map((row) => ({ id: row._id, title: row.title })),
@@ -238,5 +240,31 @@ export const clean = internalMutation({
         exhibit,
         note,
       });
+  },
+});
+
+// Recovery is scoped to one exhibit. Successful transfers revoke the old key
+// for this exhibit and consume the recovery code in the same transaction.
+export const recover = mutation({
+  args: {
+    ...visit,
+    code: v.string(),
+    operation: v.union(v.literal("issue"), v.literal("transfer")),
+  },
+  handler: async (ctx, { exhibit, secret, code, operation }) => {
+    const { item } = await requireTarget(ctx, exhibit);
+    const owner = await identity(secret);
+    const digest = await identity(code);
+    if (!("owner" in item) || !item.owner || owner === digest)
+      throw new ConvexError("Recovery unavailable.");
+    if (operation === "issue") {
+      if (owner !== item.owner)
+        throw new ConvexError("Only the original contributor can make a code.");
+      await ctx.db.patch("exhibits", item._id, { recovery: digest });
+    } else {
+      if (item.recovery !== digest)
+        throw new ConvexError("This code is invalid or has already been used.");
+      await ctx.db.patch("exhibits", item._id, { owner, recovery: undefined });
+    }
   },
 });

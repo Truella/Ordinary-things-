@@ -35,11 +35,13 @@ export function Avatar({
   pose,
   preview = false,
   moving = false,
+  wave = false,
 }: {
   look: Look;
   pose: Pose;
   preview?: boolean;
   moving?: boolean;
+  wave?: boolean;
 }) {
   const root = useRef<Group>(null),
     body = useRef<Group>(null);
@@ -77,6 +79,14 @@ export function Avatar({
       0.006 * Math.sin(clock.elapsedTime * 2.7);
     for (const child of torso.children) {
       if (child.name === "leg" || child.name === "arm") {
+        if (child.name === "arm" && child.position.x > 0) {
+          child.rotation.z = MathUtils.damp(
+            child.rotation.z,
+            wave ? 2.52 + Math.sin(clock.elapsedTime * 10) * 0.26 : 0.15,
+            12,
+            t,
+          );
+        }
         const phase =
           Math.sign(child.position.x) * (child.name === "arm" ? -0.46 : 0.54);
         child.rotation.x = MathUtils.damp(

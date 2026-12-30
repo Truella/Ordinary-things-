@@ -1,7 +1,10 @@
+import { reportFailure } from "./reportFailure";
 import { Component, lazy, Suspense, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { galleries, type Gallery } from "../convex/rooms";
 import { inRoom, route, type Exhibit } from "./collection";
+import { RoomSound } from "./RoomSound";
+import { useDaily } from "./visitHistory";
 import { Story, Decades } from "./Exhibits";
 import type { VisitMode } from "./Entrance";
 
@@ -31,6 +34,9 @@ const Walk = lazy(async () => {
 });
 export default class Visit extends Component<VisitProps> {
   state = { failed: false };
+  componentDidCatch() {
+    reportFailure("walk");
+  }
   static getDerivedStateFromError() {
     return { failed: true };
   }
@@ -55,14 +61,17 @@ export function LightTour({
   loadMore,
   loading,
 }: VisitProps) {
+  const daily = useDaily();
   const [room, setRoom] = useState<Gallery | "Guided tour">(
     mode === "guided"
       ? "Guided tour"
       : mode === "hall"
-        ? "Home & Rituals"
+        ? daily.room
         : start.room,
   );
-  const [id, select] = useState(mode === "gallery" ? start._id : route[0]._id);
+  const [id, select] = useState(
+    mode === "gallery" ? start._id : mode === "hall" ? daily._id : route[0]._id,
+  );
   const guided = room === "Guided tour";
   const group = guided ? route : inRoom(items, room);
   const index = Math.max(
@@ -80,6 +89,7 @@ export function LightTour({
         <button onClick={exit}>
           <ArrowLeft /> Gallery
         </button>
+        <RoomSound room={guided ? current.room : room} />
         <select
           aria-label="Choose tour or room"
           value={room}

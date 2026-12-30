@@ -1,13 +1,17 @@
 type Point = { x: number; z: number };
 type Block = Point & { w: number; d: number };
 export function obstacles(stops: (Point & { kind: string })[]): Block[] {
-  return stops
+  const displays = stops
     .filter((s) => s.kind !== "door")
     .map((s) => ({
       ...s,
       w: s.kind === "desk" ? 2.06 : 1.05,
       d: s.kind === "desk" ? 1 : 1.05,
     }));
+  return [
+    ...displays,
+    ...[-1, 1].map((side) => ({ x: side * 6.34, z: 0, w: 0.82, d: 1.64 })),
+  ];
 }
 export function free(p: Point, blocks: Block[]) {
   return (

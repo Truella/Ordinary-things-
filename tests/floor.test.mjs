@@ -83,3 +83,15 @@ test("a newly published exhibit stays in the reveal when later arrivals fill its
   assert.equal(displayOffset(shifted, 0, "three"), 0);
   assert.equal(displayOffset(shifted, 3), 3);
 });
+
+test("auto-walk reaches every other space through one or two arches", async () => {
+  const { nextArch } = await import("../src/walk/navigation.ts");
+  const spaces = ["Grand Hall", ...galleries];
+  for (const start of spaces)
+    for (const goal of spaces) {
+      let room = start;
+      for (let i = 0; i < 2 && room !== goal; i++)
+        room = nextArch(layout(room, exhibits), goal).room;
+      assert.equal(room, goal);
+    }
+});

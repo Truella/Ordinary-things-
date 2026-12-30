@@ -1,6 +1,7 @@
 import type { Room, Space } from "../convex/rooms";
 export type Exhibit = {
   _id: string;
+  createdAt?: number;
   title: string;
   story: string;
   room: Room;

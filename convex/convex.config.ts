@@ -4,7 +4,10 @@ import { defineApp } from "convex/server";
 
 const app = defineApp({
   httpPrefix: "/api",
-  env: { ASSEMBLYAI_API_KEY: v.optional(v.string()) },
+  env: {
+    SENTRY_DSN: v.optional(v.string()),
+    ASSEMBLYAI_API_KEY: v.optional(v.string()),
+  },
 });
 app.use(staticHosting, { httpPrefix: "/" });
 

@@ -102,3 +102,28 @@ test("guestbook enforces length, links and posting limits", local, async () => {
     for (const note of ids) await c.mutation(remove, { ...args, note });
   }
 });
+
+test(
+  "one-time recovery transfers a single exhibit and revokes its previous browser",
+  local,
+  async () => {
+    const secret = key(),
+      second = key(),
+      code = key();
+    const exhibit = await post(secret, undefined, await upload(secret));
+    const recover = api.community.recover;
+    const issue = { secret, exhibit, code, operation: "issue" };
+    const transfer = { ...issue, secret: second, operation: "transfer" };
+    await assert.rejects(c.mutation(recover, { ...issue, secret: second }));
+    await c.mutation(recover, issue);
+    const publicItem = await c.query(api.myFunctions.findExhibit, {
+      id: exhibit,
+    });
+    assert.equal("recovery" in publicItem, false);
+    await assert.rejects(c.mutation(recover, { ...transfer, code: key() }));
+    await c.mutation(recover, transfer);
+    await assert.rejects(c.mutation(recover, { ...transfer, secret: key() }));
+    await assert.rejects(c.mutation(remove, { secret, exhibit }));
+    await c.mutation(remove, { secret: second, exhibit });
+  },
+);

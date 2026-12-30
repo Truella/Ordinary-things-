@@ -52,3 +52,11 @@ export function displayOffset(
   const index = items.findIndex((item) => item._id === focus);
   return index < 0 ? fallback : Math.floor(index / 3) * 3;
 }
+
+// Prefer a direct arch. Every gallery also connects to the central hall.
+export function nextArch(stops: Stop[], destination: Space) {
+  return (
+    stops.find((s) => s.kind === "door" && s.room === destination) ??
+    stops.find((s) => s.kind === "door" && s.room === "Grand Hall")
+  );
+}

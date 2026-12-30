@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Vector3 } from "three";
+import { Vector3, InstancedMesh, Matrix4 } from "three";
 import type { Look, Pose } from "../../convex/appearance";
 import type { Space } from "../../convex/rooms";
 import { Hall, Shade, Sign } from "./Hall";
@@ -9,7 +9,47 @@ import { type Stop } from "./navigation";
 import { obstacles } from "./path";
 export type Peer = { _id: string; look: Look; pose: Pose; heartAt?: number };
 import type { Controls } from "./controls";
+function Trail({ ctrl }: { ctrl: Controls }) {
+  const ref = useRef<InstancedMesh>(null);
+  const matrix = useMemo(() => new Matrix4(), []);
+  useFrame(() => {
+    const dots = ref.current;
+    if (!dots) return;
+    let count = 0;
+    let from = ctrl.pose as { x: number; z: number };
+    for (const point of ctrl.path) {
+      const dx = point.x - from.x,
+        dz = point.z - from.z;
+      const distance = Math.hypot(dx, dz);
+      for (let d = 0.15; d < distance && count < 80; d += 0.36) {
+        dots.setMatrixAt(
+          count++,
+          matrix.makeTranslation(
+            from.x + (dx * d) / distance,
+            0.05,
+            from.z + (dz * d) / distance,
+          ),
+        );
+      }
+      from = point;
+    }
+    dots.count = count;
+    dots.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[undefined, undefined, 80]}
+      frustumCulled={false}
+      raycast={() => {}}
+    >
+      <cylinderGeometry args={[0.063, 0.063, 0.018, 8]} />
+      <meshBasicMaterial color="#ffdf7e" />
+    </instancedMesh>
+  );
+}
 export function Scene({
+  guide,
   reveal,
   room,
   look,
@@ -22,6 +62,7 @@ export function Scene({
   heart,
 }: {
   room: Space;
+  guide: () => void;
   reveal: string;
   look: Look;
   stops: Stop[];
@@ -81,11 +122,25 @@ export function Scene({
         );
     }
     const portrait = size.width < size.height;
+    // Pull back near the entrance so both sides of a room fit on a phone.
+    const wide =
+      portrait && !(featured && paused)
+        ? Math.min(1, Math.max(0, (pos.z + 0.5) / 3.7)) *
+          Math.max(0, 1 - Math.abs(pos.x) / 3)
+        : 0;
+    if ("fov" in camera) {
+      const fov = 53 + wide * 16;
+      if (camera.fov !== fov) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+    }
     const follow = portrait ? 1 : 0.78;
     cameraPos.set(
       pos.x * follow,
-      (portrait ? 4.35 : 4.1) + (ctrl.previous?.kind === "art" ? 0.9 : 0),
-      pos.z + (portrait ? 6 : 5.15),
+      (portrait ? 4.35 + wide * 1.3 : 4.1) +
+        (ctrl.previous?.kind === "art" ? 0.9 : 0),
+      pos.z + (portrait ? 6 + wide * 3.5 : 5.15),
     );
     if (featured && paused) cameraPos.set(featured.x, 3.25, featured.z + 4.8);
     camera.position.lerp(
@@ -100,8 +155,9 @@ export function Scene({
     initialized.current = true;
     camera.lookAt(
       camera.position.x,
-      featured && paused ? 1.15 : 1.65,
-      camera.position.z - (featured && paused ? 4.8 : portrait ? 7.15 : 6.55),
+      featured && paused ? 1.15 : 1.65 + 0.5 * wide,
+      camera.position.z -
+        (featured && paused ? 4.8 : portrait ? 7.15 + wide * 2.65 : 6.55),
     );
   });
   return (
@@ -116,14 +172,16 @@ export function Scene({
       )}
       <group ref={display}>
         <Hall
+          guide={guide}
           room={room}
           stops={stops}
           tap={(to) => ctrl.tap(to, blocks)}
           target={(s) => ctrl.walkTo(s, stops)}
         />
       </group>
+      {!paused && <Trail ctrl={ctrl} />}
       <group visible={!(featured && paused)}>
-        <Avatar look={look} pose={pos} moving />
+        <Avatar look={look} pose={pos} moving wave={heart} />
         <PlayerMark pose={pos} heart={heart} />
       </group>
       {peers.map((peer) => (

@@ -144,6 +144,43 @@ export function useVoice(report: (message: string) => void) {
   return {
     audio,
     clipUrl,
+    choose: async (file: File) => {
+      const type = file.type === "audio/x-m4a" ? "audio/mp4" : file.type;
+      const invalid = audioError({ size: file.size, contentType: type });
+      if (invalid) {
+        report("Choose an M4A, WebM or Ogg recording up to 5 MB.");
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const audio = new Audio();
+      try {
+        const duration = await new Promise<number>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error()), 10000);
+          audio.onloadedmetadata = () => {
+            clearTimeout(timer);
+            resolve(audio.duration);
+          };
+          audio.onerror = () => {
+            clearTimeout(timer);
+            reject(new Error());
+          };
+          audio.preload = "metadata";
+          audio.src = url;
+        });
+        if (!Number.isFinite(duration) || duration <= 0 || duration > 60) {
+          report("Choose a playable voice recording up to 60 seconds long.");
+          return;
+        }
+        setAudio(file.slice(0, file.size, type));
+      } catch {
+        report("This recording can’t be played. Choose another file.");
+      } finally {
+        audio.onloadedmetadata = null;
+        audio.onerror = null;
+        audio.removeAttribute("src");
+        URL.revokeObjectURL(url);
+      }
+    },
     remove: () => setAudio(undefined),
     record,
     stop,

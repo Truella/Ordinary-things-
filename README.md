@@ -1,6 +1,6 @@
 # Museum of Ordinary Things
 
-[Redesign roadmap and demo plan](docs/redesign.md)
+[Visit the development museum](https://fantastic-grasshopper-159.eu-west-1.convex.site/) · [Redesign roadmap and demo plan](docs/redesign.md)
 
 ![Illustrated entrance to the Museum of Ordinary Things](docs/gallery/entrance.webp)
 
@@ -56,7 +56,7 @@ available. Walking avatars and the floor plan require 3D.
 entrance. Select **Walk through** in the gallery to approach the current exhibit
 in 3D. Select the museum logo to return to the entrance.
 
-[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/grand-hall.webp)
+[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/hall-release.png) · [Mobile hall](docs/gallery/hall-phone.png)
 
 - Move with WASD, arrow keys, the joystick or a tap on the floor.
 - Approach a display and press E or tap the prompt. You can also tap a display
@@ -65,12 +65,25 @@ in 3D. Select the museum logo to return to the entrance.
 - The gold arrow on the minimap shows position and heading. A dashed line
   follows a planned walk. Teal dots mark nearby shared visitors. Tap the
   map to walk to a numbered destination, jump rooms or check the spaces
-  and stories you have explored during this visit. Each hall shows up to
+  and stories you have explored in this browser. Each hall shows up to
   three exhibits. Select an object in the guide to visit its section.
 - Choose **Walk to curator’s desk** in the guide to contribute an object.
   After publishing, your visitor heads to its display.
 - Press Escape to dismiss a panel or return to the gallery. The shirt button
   reopens visitor settings.
+
+The entrance and Hall spotlight a different sample story each day at midnight
+UTC. The entrance shows a collection total only when all pages have loaded.
+The browser remembers visited rooms and up to 500 stories and marks new arrivals
+since the previous visit. Clearing site data resets that history.
+
+Open the directory at the desk and choose **Walk there** to follow the gold
+dots across rooms. Manual movement cancels the route. Pinch to zoom, drag
+the map to pan or recenter it to see the whole room. The Vintage Wing clock opens
+the decade guide. Vintage voice stories have a cassette player.
+
+Room sound starts muted. Turn it on to hear each room’s ambience. It quiets
+during narration and playback, and when the tab is hidden.
 
 Visits start in solo mode. **Walk with other visitors** shares your optional
 name, appearance, location within the museum and heart gestures. Each tab
@@ -141,6 +154,7 @@ the full link. The browser creates the card locally.
 
 Use HTTPS or localhost for microphone access. Photos up to 30 MB are resized
 locally to a maximum edge of 1920 pixels and re-encoded as JPEG without EXIF.
+Choose a saved M4A, WebM or Ogg clip up to one minute long, or record directly.
 Recordings use MP4, WebM or Ogg depending on browser support. Convex checks
 the declared media type, basic file signatures and the 5 MB limit per file. The one-minute timer is a
 client-side recording limit. Publication uploads start on submission.
@@ -160,8 +174,16 @@ keeps the links acyclic. Each story shows its 12 most recent responses.
 
 A random browser key authorizes removal of new notes and exhibits. Convex
 stores the key’s digest and excludes it from public responses. People sharing
-a browser profile share its removal rights. Clearing site data, losing the
-device or closing a private session can lose access. Older anonymous uploads
+a browser profile share its removal rights.
+
+Before losing browser access, open **Keep a recovery code** on your exhibit
+and select **Create one-time code**. Save it privately with the exhibit link.
+Anyone with both can take over the exhibit. A new code replaces the old one.
+Open that link in the new browser, select **Recover my exhibit**, enter the
+code and choose **Move control here**. This uses the code and revokes the
+previous browser’s removal rights for this exhibit only. Create a fresh code
+after moving. Without a saved code, clearing site data or closing a private
+session can cost you access. Older anonymous uploads
 have no removal key. Ask a curator to review those through **Report exhibit**.
 Removing an object deletes its media and clears related notes, reactions and
 reports in batches. Other people’s exhibits stay online with the link removed.
@@ -200,3 +222,13 @@ recording against the actual account before claiming a live integration.
 
 Adapted from the [Convex React Vite template](https://github.com/convex/templates/tree/main/template-react-vite)
 under its [Apache license](docs/convex-template-license.txt).
+
+## Optional Sentry monitoring
+
+Set `SENTRY_DSN` on the intended Convex deployment to a hosted Sentry HTTPS
+project DSN. Leave it unset to disable forwarding. The server rate limits
+reports and sends fixed categories only. Visitor text, media, stack traces
+and page URLs are excluded from the event. To verify delivery, run the
+internal `monitoring:send` action in the Convex dashboard with
+`{"category":"verification"}`. Match the returned event ID in Sentry.
+Local tests use a mock receiver and cannot verify delivery to your account.
