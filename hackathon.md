@@ -8,18 +8,20 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://fantastic-grasshopper-159.eu-west-1.convex.cloud
 - **Components:** @convex-dev/static-hosting
-- **Partner stack:** convex, assemblyai
+- **Partner stack:** convex, assemblyai, sentry
 - **Convex features:** schema, tables, indexes, realtime queries, paginated queries, mutations, actions, file storage, scheduled functions, static hosting
 - **Auth:** none
 - **AI models:** AssemblyAI universal-2 (optional, disabled on Development)
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-30T12:45:26Z
+- **Last updated:** 2026-12-30T13:43:26Z
 
 ## Partner evidence
 
 - **Convex:** Validates contributions, stores photos and voice recordings, shares live visitor positions and counts exhibit reactions. Static hosting serves the gallery and 3D tour on the development deployment (`convex/schema.ts`, `convex/myFunctions.ts`, `convex/visitors.ts`, `src/App.tsx`, `convex/convex.config.ts`).
 
 - **AssemblyAI:** Optional transcription is wired to the EU API in `convex/assembly.ts` and `convex/transcription.ts`. The consent and editing controls in `src/Transcript.tsx` require server configuration. Development reports it disabled. Provider responses were simulated, so live transcription remains unverified.
+
+- **Sentry:** Optional forwarding in `convex/monitoring.ts` and `convex/sentry.ts` accepts fixed error categories from `src/reportFailure.ts`. It stays off without a server DSN. A mock receiver verified the envelope in `tests/sentry.test.mjs`. Live delivery remains unverified.
 
 ## Log
 
@@ -102,3 +104,11 @@ and handles reports and browser-key removal (`convex/uploads.ts`,
 `convex/community.ts`). Tested notes, publishing and removal across two
 local browser sessions. All 25 tests passed, including simulated AssemblyAI
 responses. Verified 28 files, guestbook loading and linked previews on Development.
+
+### 2026-12-30 - 4de1dcd
+
+- Added cross-room walks, gold floor markers, a zoomable map, saved visit progress and new arrivals. Updated the Grand Hall screenshots.
+- Rotated a daily sample story through the entrance and Hall. Added optional room ambience, a Vintage cassette player and saved voice file selection.
+- Added one-time recovery codes for moving an exhibit’s removal rights between browsers. Verified transfer, playback and removal with local browser sessions and a simulated microphone.
+- Added rate-limited optional Sentry reports. Live Sentry delivery and AssemblyAI transcription still need provider verification.
+- Passed lint, type checking, the build and 28 automated tests. Deployed to Convex Development and matched all 28 hosted files against the build. Checked the daily story, sound controls, guestbook, linked preview and 2D tour on the live site with WebGL disabled.

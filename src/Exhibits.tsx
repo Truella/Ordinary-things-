@@ -1,5 +1,6 @@
+import { rememberVisit } from "./visitHistory";
 import { Guestbook } from "./Guestbook";
-import { useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { ArrowUpRight, Check, Link2, ArrowRight } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
@@ -136,6 +137,7 @@ export function Story({
   reply: () => void;
   removed: () => void;
 }) {
+  useEffect(() => rememberVisit(item.room, item._id), [item.room, item._id]);
   return (
     <div className="story-layout">
       <div className="detail-img">
@@ -155,12 +157,10 @@ export function Story({
           />
         )}
         {item.audioUrl && (
-          <audio
-            className="memory"
-            aria-label="Voice memory"
-            controls
-            preload="none"
+          <VoicePlayer
+            key={"voice-" + item._id}
             src={item.audioUrl}
+            vintage={item.vintage}
           />
         )}
         {item.story && <p>{item.story}</p>}
@@ -337,5 +337,56 @@ function Recollections({ exhibit }: { exhibit: string }) {
         <small role="alert">Couldn’t save your reaction. Try again.</small>
       )}
     </div>
+  );
+}
+
+function VoicePlayer({ src, vintage }: { src: string; vintage?: string }) {
+  const player = useRef<HTMLAudioElement>(null);
+  const [playing, play] = useState(false);
+  const [error, fail] = useState(false);
+  return (
+    <>
+      {vintage && (
+        <button
+          type="button"
+          className="cassette"
+          aria-label={playing ? "Pause cassette" : "Play cassette"}
+          aria-pressed={playing}
+          onClick={() => {
+            const audio = player.current;
+            if (!audio) return;
+            if (audio.paused) void audio.play().catch(() => fail(true));
+            else audio.pause();
+          }}
+        >
+          <span>Side A · {vintage}</span>
+          <span className="reels">
+            <i />
+            {playing ? "Pause" : "Play memory"}
+            <i />
+          </span>
+        </button>
+      )}
+      <audio
+        ref={player}
+        className="memory"
+        aria-label="Voice memory"
+        controls
+        preload="none"
+        src={src}
+        onPlay={() => {
+          play(true);
+          fail(false);
+        }}
+        onPause={() => play(false)}
+        onEnded={() => play(false)}
+        onError={() => fail(true)}
+      />
+      {error && (
+        <small role="alert">
+          Playback unavailable. Try the audio controls again.
+        </small>
+      )}
+    </>
   );
 }

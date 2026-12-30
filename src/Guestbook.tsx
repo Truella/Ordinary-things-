@@ -5,7 +5,7 @@ import { ConvexError } from "convex/values";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { samples, type Exhibit } from "./collection";
-import { browserKey } from "./ownership";
+import { newSecret, browserKey } from "./ownership";
 import "./guestbook.css";
 
 const reasons = ["Spam", "Harmful content", "Privacy or rights"] as const;
@@ -24,6 +24,8 @@ export function Guestbook({
   const sign = useMutation(api.community.sign);
   const remove = useMutation(api.community.remove);
   const report = useMutation(api.community.report);
+  const recover = useMutation(api.community.recover);
+  const [code, setCode] = useState("");
   const [body, write] = useState("");
   const [busy, wait] = useState(false);
   const [control, setControl] = useState<Control>();
@@ -189,6 +191,72 @@ export function Guestbook({
         <small>Add a linked exhibit of your own.</small>
       </div>
       {!item.isDemo && controls(book.mine)}
+      {book.recoverable && (
+        <details className="recovery" key={String(book.mine)}>
+          <summary>
+            {book.mine ? "Keep a recovery code" : "Recover my exhibit"}
+          </summary>
+          {book.mine ? (
+            <>
+              <small>
+                Keep this code private. Anyone with the code and exhibit link
+                can take control of this exhibit. Creating a code replaces any
+                previous one.
+              </small>
+              <button
+                className="text-btn"
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    const next = newSecret();
+                    await recover({ ...args, operation: "issue", code: next });
+                    setCode(next);
+                  })
+                }
+              >
+                Create one-time code
+              </button>
+              {code && (
+                <input
+                  readOnly
+                  autoComplete="off"
+                  aria-label="Private recovery code"
+                  value={code}
+                  onFocus={(e) => e.target.select()}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <small>
+                Moving control to this browser uses the code once. The previous
+                browser will lose removal rights for this exhibit.
+              </small>
+              <input
+                aria-label="Enter recovery code"
+                autoComplete="off"
+                type="password"
+                value={code}
+                maxLength={64}
+                onChange={(e) => setCode(e.target.value.trim())}
+              />
+              <button
+                className="text-btn"
+                disabled={busy || code.length !== 64}
+                onClick={() =>
+                  void run(async () => {
+                    await recover({ ...args, operation: "transfer", code });
+                    setCode("");
+                    notify("You now control this exhibit on this browser.");
+                  })
+                }
+              >
+                Move control here
+              </button>
+            </>
+          )}
+        </details>
+      )}
     </section>
   );
 }

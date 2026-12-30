@@ -1,3 +1,4 @@
+import { reportFailure } from "./reportFailure";
 import { Transcript } from "./Transcript";
 import { useState, useRef, type FormEvent } from "react";
 import { browserKey } from "./ownership";
@@ -138,6 +139,7 @@ export function Contribution({
         }),
       );
     } catch (cause) {
+      if (!(cause instanceof ConvexError)) reportFailure("upload");
       setError(
         cause instanceof ConvexError
           ? String(cause.data)
@@ -212,7 +214,7 @@ export function Contribution({
                   />
                 </label>
               </div>
-              {processing && <small role="status">Preparing photo…</small>}
+              {processing && <small role="status">Preparing media…</small>}
               {clip ? (
                 <>
                   <audio
@@ -250,6 +252,28 @@ export function Contribution({
                     ? "Allow microphone access…"
                     : "Record voice · 60s max"}
                 </button>
+              )}
+              {!recording && !clip && (
+                <label className="voice-file">
+                  Choose a voice recording
+                  <input
+                    type="file"
+                    aria-label="Voice recording file"
+                    accept="audio/mp4,audio/ogg,audio/webm,audio/x-m4a,.m4a"
+                    disabled={busy}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) {
+                        setProcessing(true);
+                        setError("");
+                        void voice
+                          .choose(file)
+                          .finally(() => setProcessing(false));
+                      }
+                    }}
+                  />
+                </label>
               )}
               <small>
                 Media stays on this device until you publish or request

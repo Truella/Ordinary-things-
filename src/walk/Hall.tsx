@@ -116,19 +116,20 @@ function Floor({ onTap }: { onTap: (p: Point) => void }) {
         }
     });
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.repeat.set(2.6, 2.2);
+    t.repeat.set(2.6, 3.3);
     t.anisotropy = 4;
     return t;
   });
   return (
     <mesh
       rotation-x={-Math.PI / 2}
+      position-z={3}
       onClick={(e) => {
         e.stopPropagation();
-        onTap({ x: e.point.x, z: e.point.z });
+        onTap({ x: e.point.x, z: Math.min(5.1, e.point.z) });
       }}
     >
-      <planeGeometry args={[14, 12]} />
+      <planeGeometry args={[14, 18]} />
       <meshStandardMaterial map={map} />
     </mesh>
   );
@@ -321,7 +322,98 @@ function Clock() {
     </group>
   );
 }
+function WallPanel({ room, side }: { room: Space; side: number }) {
+  const pattern = useMap(() =>
+    paint(384, 520, (c) => {
+      c.fillStyle = "#e6cc91";
+      c.fillRect(0, 0, 384, 520);
+      c.fillStyle = "#163a34";
+      c.fillRect(8, 8, 368, 504);
+      c.strokeStyle = "#d4aa63";
+      c.lineWidth = 3;
+      c.strokeRect(18, 18, 348, 484);
+      c.translate(192, 248);
+      const shape = (x: number, y: number, r: number, color: string) => {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x, y, r, 0, 2 * Math.PI);
+        c.fill();
+      };
+      const gold = "#e6bf74",
+        cream = "#ffedcc",
+        red = "#ce6647";
+      if (room === "Childhood") {
+        for (let i = 0; i < 3; i++)
+          for (let j = 0; j < 3; j++) {
+            const color = [gold, red, "#86b9aa"][j];
+            if ((i + j) % 2) shape((i - 1) * 84, (j - 1) * 84, 38, color);
+            else {
+              c.fillStyle = color;
+              c.fillRect((i - 1) * 84 - 37, (j - 1) * 84 - 37, 74, 74);
+            }
+          }
+      } else if (room === "Connections") {
+        c.rotate(side * 0.15);
+        c.fillStyle = cream;
+        c.fillRect(-135, -90, 270, 180);
+        c.beginPath();
+        c.moveTo(-135, -90);
+        c.lineTo(0, 20);
+        c.lineTo(135, -90);
+        c.stroke();
+        shape(0, 16, 22, red);
+      } else if (room === "Home & Rituals") {
+        shape(0, 0, 132, gold);
+        shape(0, 0, 109, "#934530");
+        shape(58, 0, 36, cream);
+        shape(58, 0, 25, "#934530");
+        c.fillStyle = cream;
+        c.fillRect(-66, -36, 122, 72);
+        shape(-5, 24, 61, cream);
+        c.fillRect(-87, 84, 174, 6);
+      } else {
+        for (const r of [124, 136]) {
+          c.beginPath();
+          c.arc(0, 0, r, 0, 2 * Math.PI);
+          c.stroke();
+        }
+        for (let i = 0; i < 8; i++) {
+          c.rotate(Math.PI / 4);
+          c.fillStyle = i % 2 ? gold : cream;
+          c.beginPath();
+          c.moveTo(-23, 0);
+          c.lineTo(0, i % 2 ? -118 : -81);
+          c.lineTo(23, 0);
+          c.fill();
+        }
+        shape(0, 0, 16, red);
+      }
+      c.fillStyle = cream;
+      c.font = "bold 24px Georgia";
+      c.textAlign = "center";
+      c.fillText(room, 0, 201);
+    }),
+  );
+  return (
+    <mesh position={[side * 6.56, 3.1, 0]} rotation-y={(-side * Math.PI) / 2}>
+      <planeGeometry args={[2.43, 3.4]} />
+      <meshStandardMaterial map={pattern} />
+    </mesh>
+  );
+}
+function Bench({ side }: { side: number }) {
+  return (
+    <group position={[side * 6.34, 0, 0]}>
+      {[-1, 1].map((z) => (
+        <Box key={z} at={[0, 0.29, z]} size={[0.5, 0.58, 0.13]} color={brass} />
+      ))}
+      <Box at={[0, 0.62, 0]} size={[0.76, 0.18, 2.62]} color={wood} />
+      <Box at={[0, 0.76, 0]} size={[0.7, 0.13, 2.56]} color="#823f2c" />
+    </group>
+  );
+}
 export function Hall({
+  guide,
   room,
   stops,
   tap,
@@ -329,6 +421,7 @@ export function Hall({
 }: {
   room: Space;
   stops: Stop[];
+  guide: () => void;
   tap: (p: Point) => void;
   target: (s: Stop) => void;
 }) {
@@ -348,8 +441,47 @@ export function Hall({
         color={vintage ? "#ffca80" : "#fff0db"}
       />
       <Floor onTap={tap} />
+      <group position={[0, 0.009, 6.7]} rotation-x={-Math.PI / 2}>
+        <mesh raycast={() => {}}>
+          <planeGeometry args={[2.48, 10]} />
+          <meshStandardMaterial color={hub ? "#174235" : "#622e22"} />
+        </mesh>
+        {[-1, 1].flatMap((side) =>
+          [0.99, 1.14].map((x) => (
+            <mesh
+              key={side * x}
+              position={[side * x, 0, 0.002]}
+              raycast={() => {}}
+            >
+              <planeGeometry args={[x === 0.99 ? 0.022 : 0.053, 10]} />
+              <meshStandardMaterial color={brass} />
+            </mesh>
+          )),
+        )}
+      </group>
       {hub ? (
         <>
+          <group
+            position={[-3.5, 0, -0.58]}
+            onClick={(e) => {
+              e.stopPropagation();
+              guide();
+            }}
+          >
+            <Box at={[0, 1.6, 0]} size={[0.12, 1.6, 0.12]} color={brass} />
+            <Sign
+              text="Directory  ·  Map"
+              width={2.4}
+              height={0.57}
+              at={[0, 2.4, 0.08]}
+            />
+          </group>
+          <pointLight
+            position={[3.25, 3.7, 1]}
+            intensity={6}
+            color="#ffdfa5"
+            distance={4}
+          />
           <group rotation-x={-Math.PI / 2} position={[0, 0.019, 0]}>
             <mesh>
               <circleGeometry args={[1.95, 64]} />
@@ -376,7 +508,19 @@ export function Hall({
         </>
       ) : (
         <>
-          {vintage ? <Clock /> : <Planter x={-2.42} />}
+          {vintage ? (
+            <group
+              onClick={(e) => {
+                e.stopPropagation();
+                guide();
+              }}
+            >
+              <Clock />
+              <Sign text="Browse decades" width={1.4} at={[-2.42, 3.62, -5]} />
+            </group>
+          ) : (
+            <Planter x={-2.42} />
+          )}
           <Planter x={2.42} />
         </>
       )}
@@ -419,7 +563,15 @@ export function Hall({
         </group>
       ))}
       <Shade at={[0, 0.01, -4.5]} size={[6, 3]} />
-      <Box at={[0, 6.03, 0]} size={[14, 0.15, 12]} color={stone} />
+      <Box at={[0, 6.03, 3]} size={[14, 0.15, 18]} color={stone} />
+      {[-4, -2, 0, 2, 4].map((x) => (
+        <Box
+          key={x}
+          at={[x, 5.88, 0]}
+          size={[0.09, 0.11, 11.6]}
+          color={brass}
+        />
+      ))}
       <Box at={[0, 3, -5.84]} size={[14, 6, 0.3]} color={wall} />
       <Box at={[0, 1, -5.63]} size={[14, 2, 0.13]} color={wood} />
       <Box at={[0, 2, -5.51]} size={[14, 0.075, 0.12]} color={brass} />
@@ -429,7 +581,9 @@ export function Hall({
           <Box at={[6.96 * d, 3, 0]} size={[0.12, 6, 12]} color={wall} />
           <Box at={[6.84 * d, 0.43, 0]} size={[0.14, 0.86, 12]} color={wood} />
           <Box at={[6.78 * d, 0.92, 0]} size={[0.14, 0.08, 12]} color={brass} />
-          {[-4, 0, 4].map((z) => (
+          <WallPanel room={room} side={d} />
+          <Bench side={d} />
+          {[-4, 4].map((z) => (
             <group key={z}>
               <Box
                 at={[6.82 * d, 3.1, z]}
@@ -520,6 +674,20 @@ export function Hall({
                 height={0.31}
                 at={[0, 0.91, 0.67]}
               />
+              {hub && (
+                <>
+                  <Sign
+                    at={[0, 0.46, 0.68]}
+                    text="Daily spotlight"
+                    width={1.24}
+                    height={0.26}
+                  />
+                  <mesh rotation-x={-Math.PI / 2} position-y={0.032}>
+                    <ringGeometry args={[1.24, 1.29, 48]} />
+                    <meshBasicMaterial color="#e7bc74" />
+                  </mesh>
+                </>
+              )}
               <Picture item={s.item} />
             </>
           )}

@@ -11,6 +11,7 @@ import { suggestRoom, eraOf, memories, sampleIds } from "./rooms";
 async function present(ctx: QueryCtx, exhibit: Doc<"exhibits">) {
   return {
     _id: exhibit._id,
+    createdAt: exhibit.createdAt,
     title: exhibit.title,
     vintage: exhibit.vintage,
     story: exhibit.story,

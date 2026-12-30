@@ -62,6 +62,7 @@ export default defineSchema({
   }).index("by_target", ["exhibit", "note", "reporter"]),
   exhibits: defineTable({
     owner: v.optional(v.string()),
+    recovery: v.optional(v.string()),
     inspiredBy: v.optional(v.string()),
     vintage: v.optional(v.string()),
     title: v.string(),

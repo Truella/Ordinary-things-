@@ -11,8 +11,10 @@
 import type * as appearance from "../appearance.js";
 import type * as assembly from "../assembly.js";
 import type * as community from "../community.js";
+import type * as monitoring from "../monitoring.js";
 import type * as myFunctions from "../myFunctions.js";
 import type * as rooms from "../rooms.js";
+import type * as sentry from "../sentry.js";
 import type * as transcription from "../transcription.js";
 import type * as uploads from "../uploads.js";
 import type * as validation from "../validation.js";
@@ -28,8 +30,10 @@ declare const fullApi: ApiFromModules<{
   appearance: typeof appearance;
   assembly: typeof assembly;
   community: typeof community;
+  monitoring: typeof monitoring;
   myFunctions: typeof myFunctions;
   rooms: typeof rooms;
+  sentry: typeof sentry;
   transcription: typeof transcription;
   uploads: typeof uploads;
   validation: typeof validation;

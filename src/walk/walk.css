@@ -476,3 +476,40 @@ svg.plan {
 .pause .pill {
   margin: 1.3rem 1rem 0 0;
 }
+.tour > .room-sound {
+  position: absolute;
+  left: 4%;
+  top: 82px;
+  background: #0c1716dc;
+  border: 1px solid #f9e7b83d;
+  color: #fff8e4;
+  border-radius: 50%;
+  padding: 12px;
+  z-index: 3;
+}
+.tour > .room-sound[aria-pressed="true"],
+.light-tour .room-sound[aria-pressed="true"] {
+  color: #ebc476;
+}
+.map-directory .plan-tools,
+.walk-across {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px auto;
+}
+.map-directory .plan-tools button {
+  padding: 7px;
+  min-height: 42px;
+  justify-content: center;
+  background: #ece1c9;
+  border-radius: 9px;
+}
+.walk-across select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.walk-across .pill {
+  padding: 12px 18px;
+}

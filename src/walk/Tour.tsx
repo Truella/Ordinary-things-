@@ -13,6 +13,8 @@ import { galleries, type Space } from "../../convex/rooms";
 import { coats, skin, hair, extras, type Look } from "../../convex/appearance";
 import { Contribution } from "../Contribution";
 import { Story, Decades, Photo } from "../Exhibits";
+import { RoomSound } from "../RoomSound";
+import { useDaily, usePassport, rememberVisit } from "../visitHistory";
 import { FloorPlan, MiniMap } from "./FloorPlan";
 
 import { route, inRoom, number, type Exhibit } from "../collection";
@@ -22,6 +24,7 @@ import { Scene, type Peer } from "./Scene";
 import { Arrival } from "../Pedestal";
 import {
   displayOffset,
+  nextArch,
   approach as destination,
   layout,
   type Stop,
@@ -174,6 +177,10 @@ export default function Tour(props: VisitProps) {
   const [room, setRoom] = useState<Space>(
     mode === "hall" ? "Grand Hall" : start.room,
   );
+  const daily = useDaily();
+  const previous = usePassport();
+  const [destinationRoom, travel] = useState<Space>();
+  const [choice, pick] = useState<Space>("Vintage Wing");
   const [visited, markVisited] = useState(() => new Set<Space>([room]));
   const [seen, markSeen] = useState(() => new Set<string>());
   const [target, choose] = useState(mode === "hall" ? "" : start._id);
@@ -198,7 +205,10 @@ export default function Tour(props: VisitProps) {
   );
   const [intro, hint] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
-  const exhibits = useMemo(() => inRoom(items, room), [items, room]);
+  const exhibits = useMemo(
+    () => (room === "Grand Hall" ? [daily] : inRoom(items, room)),
+    [items, room, daily],
+  );
   const offset = displayOffset(exhibits, section, reveal || route[step]?._id);
   const stops = useMemo(() => {
     const group = exhibits.slice(offset, offset + 3);
@@ -210,7 +220,26 @@ export default function Tour(props: VisitProps) {
     const timer = setTimeout(() => hint(false), 6500);
     return () => clearTimeout(timer);
   }, [notice, intro]);
-  function go(next: Space, item?: Exhibit, tourStep = -1) {
+  useEffect(() => {
+    if (!notice) rememberVisit(room);
+  }, [room, notice]);
+  useEffect(() => {
+    if (!destinationRoom || panel) return;
+    const door = nextArch(stops, destinationRoom);
+    if (door) ctrl.walkTo(door, stops);
+  }, [ctrl, destinationRoom, stops, panel]);
+  function cancelJourney() {
+    if (destinationRoom) {
+      ctrl.stop();
+      travel(undefined);
+    }
+  }
+  function guide() {
+    cancelJourney();
+    show("guide");
+  }
+  function go(next: Space, item?: Exhibit, tourStep = -1, viaArch = false) {
+    if (!viaArch || next === destinationRoom) travel(undefined);
     spotlight("");
     setStep(tourStep);
     ctrl.reset();
@@ -225,7 +254,7 @@ export default function Tour(props: VisitProps) {
     choose(item ? item._id : "");
   }
   function visit(stop: Stop) {
-    if (stop.kind === "door") go(stop.room);
+    if (stop.kind === "door") go(stop.room, undefined, -1, true);
     else if (stop.kind === "desk") {
       setStep(-1);
       respond(undefined);
@@ -325,6 +354,7 @@ export default function Tour(props: VisitProps) {
         ].includes(key)
       ) {
         event.preventDefault();
+        cancelJourney();
         ctrl.keys.add(key);
         hint(false);
       } else if (key === "e" && near && !event.repeat) visit(near);
@@ -366,7 +396,7 @@ export default function Tour(props: VisitProps) {
     );
   return (
     <div className="tour" onPointerDown={() => hint(false)}>
-      <div className="world">
+      <div className="world" onPointerDown={cancelJourney}>
         <Canvas
           frameloop="demand"
           dpr={[1, 1.35]}
@@ -379,6 +409,7 @@ export default function Tour(props: VisitProps) {
           <fog attach="fog" args={["#27302e", 10, 25]} />
           <Scene
             key={room + offset}
+            guide={guide}
             reveal={reveal}
             room={room}
             stops={stops}
@@ -402,22 +433,13 @@ export default function Tour(props: VisitProps) {
           heart={heart}
         />
       )}
-      <MiniMap
-        ctrl={ctrl}
-        stops={stops}
-        peers={peers}
-        open={() => show("guide")}
-      />
+      <MiniMap ctrl={ctrl} stops={stops} peers={peers} open={guide} />
       <div className="tour-bar">
         <button onClick={exit} aria-label="Back to gallery">
           <ArrowLeft />
           <span>Gallery</span>
         </button>
-        <button
-          className="location"
-          aria-label="Room guide"
-          onClick={() => show("guide")}
-        >
+        <button className="location" aria-label="Room guide" onClick={guide}>
           <MapIcon /> <span>{room}</span>
         </button>
         <div>
@@ -438,13 +460,21 @@ export default function Tour(props: VisitProps) {
           </button>
         </div>
       )}
-      {step < 0 && intro && !near && (
+      {destinationRoom && (
+        <button className="hint tour-step" onClick={cancelJourney}>
+          Walking to {destinationRoom} · Stop
+        </button>
+      )}
+      {step < 0 && intro && !near && !destinationRoom && (
         <div className="hint">
           Tap the floor to walk · Select an exhibit or doorway
           <span> · WASD or arrows to move</span>
         </div>
       )}
-      <Joystick ctrl={ctrl} />
+      <div onPointerDown={cancelJourney}>
+        <Joystick ctrl={ctrl} />
+      </div>
+      <RoomSound room={room} quiet={!!panel} />
       <div className="prompt" aria-live="polite">
         {near && (
           <button className="pill" onClick={() => visit(near)}>
@@ -510,7 +540,14 @@ export default function Tour(props: VisitProps) {
                   approach it. At the desk, add a memory of your own.
                 </p>
                 <div className="map-directory">
-                  <FloorPlan ctrl={ctrl} stops={stops} peers={peers} />
+                  <div>
+                    <FloorPlan
+                      interactive
+                      ctrl={ctrl}
+                      stops={stops}
+                      peers={peers}
+                    />
+                  </div>
                   <div>
                     {stops.map((stop, i) => (
                       <button
@@ -530,17 +567,60 @@ export default function Tour(props: VisitProps) {
                 <small>
                   Gold arrow · You {shared && " / Teal dots · Nearby visitors"}
                 </small>
+                <div className="walk-across">
+                  <select
+                    aria-label="Walking destination"
+                    value={choice === room ? "" : choice}
+                    onChange={(e) => pick(e.target.value as Space)}
+                  >
+                    <option value="" disabled>
+                      Choose a room
+                    </option>
+                    {(["Grand Hall", ...galleries] as Space[])
+                      .filter((r) => r !== room)
+                      .map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                  </select>
+                  <button
+                    className="pill dark"
+                    disabled={choice === room}
+                    onClick={() => {
+                      if (
+                        matchMedia("(prefers-reduced-motion: reduce)").matches
+                      ) {
+                        go(choice);
+                        return;
+                      }
+                      setStep(-1);
+                      travel(choice);
+                      close();
+                    }}
+                  >
+                    Walk there
+                  </button>
+                </div>
                 <p className="journey-count">
                   This visit · {visited.size} of {galleries.length + 1} spaces
                   explored · {seen.size} {seen.size === 1 ? "story" : "stories"}{" "}
                   opened
                 </p>
+                {previous.last > 0 && (
+                  <small>
+                    Earlier visits · {previous.rooms.size} spaces ·{" "}
+                    {previous.stories.size} stories
+                  </small>
+                )}
                 <div className="filters">
                   <button
                     aria-pressed={room === "Grand Hall"}
                     onClick={() => go("Grand Hall")}
                   >
-                    Grand Hall {visited.has("Grand Hall") ? "✓" : ""}
+                    Grand Hall{" "}
+                    {visited.has("Grand Hall") ||
+                    previous.rooms.has("Grand Hall")
+                      ? "✓"
+                      : ""}
                   </button>
                   {galleries.map((r, i) => (
                     <button
@@ -548,7 +628,8 @@ export default function Tour(props: VisitProps) {
                       aria-pressed={r === room}
                       onClick={() => go(r)}
                     >
-                      {number(i + 1)} · {r} {visited.has(r) ? "✓" : ""}
+                      {number(i + 1)} · {r}{" "}
+                      {visited.has(r) || previous.rooms.has(r) ? "✓" : ""}
                     </button>
                   ))}
                 </div>
@@ -568,7 +649,14 @@ export default function Tour(props: VisitProps) {
                       </span>
                       <strong>
                         {room === "Vintage Wing" && obj.vintage + " · "}
-                        {obj.title} {seen.has(obj._id) ? "✓" : ""}
+                        {room === "Grand Hall" && "Today’s spotlight · "}
+                        {obj.title}{" "}
+                        {seen.has(obj._id) || previous.stories.has(obj._id)
+                          ? "✓"
+                          : previous.last > 0 &&
+                              (obj.createdAt ?? 0) > previous.last
+                            ? "· New"
+                            : ""}
                       </strong>
                     </button>
                   ))}
@@ -642,9 +730,7 @@ export default function Tour(props: VisitProps) {
                   <button onClick={() => show("inspect")}>
                     Inspect object
                   </button>
-                  <button onClick={() => show("guide")}>
-                    Explore this room
-                  </button>
+                  <button onClick={guide}>Explore this room</button>
                 </div>
               </>
             )}

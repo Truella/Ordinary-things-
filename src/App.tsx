@@ -1,3 +1,4 @@
+import { reportFailure } from "./reportFailure";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { motion, MotionConfig } from "motion/react";
@@ -21,6 +22,7 @@ import { Contribution } from "./Contribution";
 import { Photo, Decades, Story, Rooms, About } from "./Exhibits";
 
 import { Arrival } from "./Pedestal";
+import { usePassport } from "./visitHistory";
 import Visit from "./Visit";
 type Panel =
   | "rooms"
@@ -43,6 +45,7 @@ function exhibitHash() {
 }
 
 function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
+  const passport = usePassport();
   const [entrance, welcome] = useState(() => !exhibitHash());
   const [walking, walk] = useState<VisitMode>();
   const [room, filter] = useState<Gallery>();
@@ -152,6 +155,13 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
   if (entrance)
     return (
       <Entrance
+        count={offline || loadMore || loading ? undefined : items.length}
+        spotlight={(obj) => {
+          welcome(false);
+          filter(undefined);
+          select(obj._id);
+          open("story");
+        }}
         offline={!!offline}
         visit={(mode) => {
           welcome(false);
@@ -493,6 +503,11 @@ function Exhibition({ items, offline, loadMore, loading, missing }: TourProps) {
                       </span>
                       <strong>{entry.title}</strong>
                       <small>
+                        {passport.last > 0 &&
+                        (entry.createdAt ?? 0) > passport.last &&
+                        !passport.stories.has(entry._id)
+                          ? "New · "
+                          : ""}
                         {entry.vintage && entry.vintage + " · "}
                         {entry.isDemo ? "Fictional exhibit" : entry.room}
                       </small>
@@ -569,6 +584,9 @@ function Retry() {
 }
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
+  componentDidCatch() {
+    reportFailure("gallery");
+  }
   static getDerivedStateFromError() {
     return { failed: true };
   }
