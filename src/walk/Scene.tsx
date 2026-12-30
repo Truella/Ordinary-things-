@@ -174,7 +174,11 @@ export function Scene({
               (fade - opacity.current) * (1 - Math.exp(-16 * dt));
         model.traverse((node) => {
           if (node instanceof Mesh) {
-            node.material.transparent = opacity.current < 1;
+            const transparent = opacity.current < 1;
+            if (node.material.transparent !== transparent) {
+              node.material.transparent = transparent;
+              node.material.needsUpdate = true;
+            }
             node.material.opacity = opacity.current;
           }
         });

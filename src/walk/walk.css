@@ -411,7 +411,8 @@ svg.plan {
 }
 .tour dialog.story::backdrop {
   background: #0b191422;
-  backdrop-filter: none;
+  /* Keep the paused WebGL layer composited under the modal in Chromium. */
+  backdrop-filter: blur(0.1px);
 }
 .tour .story-layout {
   display: block;
