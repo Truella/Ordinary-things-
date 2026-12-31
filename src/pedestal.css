@@ -146,7 +146,7 @@ dialog.arrival {
 }
 .tour dialog.arrival::backdrop {
   background: transparent;
-  backdrop-filter: none;
+  backdrop-filter: blur(0.1px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .homecoming .pedestal {

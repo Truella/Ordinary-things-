@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** AssemblyAI universal-2 (optional, disabled on Development)
 - **Started:** 2026-12-28T07:18:57Z
-- **Last updated:** 2026-12-30T18:03:52Z
+- **Last updated:** 2026-12-30T18:29:47Z
 
 ## Partner evidence
 
@@ -126,3 +126,10 @@ responses. Verified 28 files, guestbook loading and linked previews on Developme
 - Replaced seven starter illustrations with photographs from Wikimedia Commons. All eight fictional starter stories now use photographs. Documented the individual credits and licenses in [Collection photographs](docs/photographs.md).
 - Framed the photographs in the gallery and 3D rooms. Added descriptive alternative text, source and license links on stories, and photo credits on downloadable cards.
 - Passed lint, type checking, the build, 30 existing tests with local Convex and a new photo-credit test. Checked the 3D pedestal locally and opened all eight stories on Convex Development. Downloaded the train card and matched all 27 hosted files against the build.
+
+### 2026-12-30 - 708376b and 8b6bdd5
+
+- Added Follow, First person and Overhead perspectives, drag and swipe rotation, pinch and wheel zoom, and camera-relative joystick and keyboard movement. The map keeps its own controls.
+- Added a furnished rear wall, a cutaway roof for Overhead, automatic exhibit framing and avatar fading. Kept the room visible while stories are open.
+- Passed lint, type checking and build. The 36-test local Convex suite passed and the expanded seven-test camera suite passed separately.
+- Checked touch and mouse controls in Chromium. Published to Convex Development, matched all 27 files to the build and verified the live mug exhibit with the story open, closed and in first person. Physical phone checks remain.

@@ -56,9 +56,18 @@ available. Walking avatars and the floor plan require 3D.
 entrance. Select **Walk through** in the gallery to approach the current exhibit
 in 3D. Select the museum logo to return to the entrance.
 
-[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/photograph-hall.png) · [Mobile hall](docs/gallery/photograph-hall-mobile.png) · [A photo on its pedestal](docs/gallery/photograph-pedestal.png)
+[Choose a visitor](docs/gallery/visitor.webp) · [Visit the Grand Hall](docs/gallery/photograph-hall.png) · [Follow](docs/gallery/photograph-hall-mobile.png) · [First person](docs/gallery/first-person.png) · [Overhead](docs/gallery/overhead.png) · [A photo on its pedestal](docs/gallery/photograph-pedestal.png)
 
-- Move with WASD, arrow keys, the joystick or a tap on the floor.
+- Use the camera button below sound to switch between **Follow**, **First person**
+  and **Overhead**. The overhead view lifts the roof and shows the room from above.
+- Drag horizontally to turn or vertically to tilt. Pinch or use the mouse wheel to
+  zoom. Double-tap an empty patch of floor or choose **Reset behind me** to
+  return to Follow behind your visitor. Map gestures stay inside the map.
+- Move with WASD, arrow keys, the joystick or a tap on the floor. Forward
+  follows your view. You can turn while walking or following a route.
+- On approach, the camera frames the exhibit and fades your avatar when it
+  blocks the display. You can still adjust the angle. Reduced motion skips
+  camera easing.
 - Approach a display and press E or tap the prompt. You can also tap a display
   to walk to it and open its story. Read aloud appears when your browser
   offers an English voice that runs on your device.

@@ -411,7 +411,8 @@ svg.plan {
 }
 .tour dialog.story::backdrop {
   background: #0b191422;
-  backdrop-filter: none;
+  /* Keep the paused WebGL layer composited under the modal in Chromium. */
+  backdrop-filter: blur(0.1px);
 }
 .tour .story-layout {
   display: block;
@@ -527,4 +528,56 @@ svg.plan {
 }
 .section-nav button:disabled {
   opacity: 0.25;
+}
+.camera-tools {
+  position: absolute;
+  top: 138px;
+  left: 4%;
+  z-index: 5;
+  color: #fff8e4;
+}
+.camera-tools > button,
+.camera-tools > div {
+  background: #0c1716ef;
+  border: 1px solid #f9e7b842;
+  border-radius: 50%;
+  padding: 12px;
+}
+.camera-tools > div {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  border-radius: 18px;
+  width: min(235px, 90vw);
+  box-shadow: 0 12px 36px #0004;
+  max-height: calc(100dvh - 200px);
+  overflow: auto;
+}
+.camera-tools > div button {
+  font-size: 0.91rem;
+  padding: 12px;
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 9px;
+}
+.camera-tools button:hover,
+.camera-tools button[aria-pressed="true"] {
+  background: #354639;
+  color: #ffdfa8;
+}
+.camera-tools small {
+  display: block;
+  border-top: 1px solid #fff3;
+  color: #ede2ce;
+  padding: 10px 10px 3px;
+  line-height: 1.45;
+}
+@media (max-height: 520px) {
+  .camera-tools {
+    top: 80px;
+    left: calc(4% + 54px);
+  }
+  .camera-tools > div {
+    max-height: calc(100dvh - 138px);
+  }
 }
